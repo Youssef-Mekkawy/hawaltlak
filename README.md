@@ -170,6 +170,6 @@ git config core.hooksPath tools/hooks
 | `packaging` | Building the installable apps |
 | `design` | Source of the styles. After changing classes: `npm install`, then `npm run css` |
 
-## Licenses
+## License
 
-The app contains other open-source projects. See [THIRD-PARTY.md](THIRD-PARTY.md).
+[MIT](LICENSE), copyright 2026 Youssef Gamal Mohamed. The app contains other open-source projects with their own licenses. See [THIRD-PARTY.md](THIRD-PARTY.md).
