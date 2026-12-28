@@ -12,8 +12,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, macos-15-intel, ubuntu-22.04]
+        os: [windows-latest, macos-latest, ubuntu-22.04] # no Intel Mac: installing Tesseract there never finished
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60 # one stuck system must not hold the release for hours
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

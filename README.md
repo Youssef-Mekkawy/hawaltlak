@@ -29,7 +29,8 @@ Get the newest version from this project's **Releases** page. You need neither P
 |---|---|---|
 | Windows 10 and 11 | `...-windows-setup.exe` (recommended) | Double-click, choose a folder, install |
 | Windows, without installing | `...-windows-portable.zip` | Right-click the zip > Properties > **Unblock** > OK. Then extract it anywhere and open `Hawaltlak.exe` |
-| Mac | `...-mac-arm64.dmg` (M1 or newer), `...-mac-x64.dmg` (Intel) | Open it and drag the app to Applications |
+| Mac, M1 or newer | `...-mac-arm64.dmg` | Open it and drag the app to Applications |
+| Older Mac (Intel) | No file yet | [Run it from the source](#run-from-the-source) |
 | Debian, Ubuntu, Mint | `...-linux-x64.deb` | Double-click, or `sudo apt install ./file.deb` |
 | Other Linux | `...-linux-x64.tar.gz` | Extract it and run `Hawaltlak` |
 
