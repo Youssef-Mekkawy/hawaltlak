@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mode="light">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("hawaltlak-mode")=="dark")document.documentElement.dataset.mode="dark"}catch{}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حوّلتلك Hawaltlak</title>
+<meta name="claude:search" content="Clickable mock-up of Hawaltlak, an app that sorts payment transfer screenshots, with two linked pages. Home shows totals, search, filters, a table, charts and exports; Chats lists people like a messaging app, with each person's transfers by month and simple questions about unclear pictures. Arabic first with English, light with one blue accent. All data is made up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>
+tailwind.config = { theme: { extend: {
+  colors: { bg:'var(--bg)', card:'var(--card)', ink:'var(--ink)', mute:'var(--mute)', line:'var(--line)', soft:'var(--soft)', pick:'var(--pick)', brand:'var(--brand)', onbrand:'var(--onbrand)', band:'var(--band)', hot:'var(--hot)', hotbg:'var(--hotbg)', ok:'var(--ok)', okbg:'var(--okbg)', bad:'var(--bad)', badbg:'var(--badbg)' },
+  fontFamily: { head:['Alexandria','Tahoma','sans-serif'], sans:['"IBM Plex Sans Arabic"','Tahoma','sans-serif'] }
+} } }
+</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16181c);--card:light-dark(#fff,#1e2126);--ink:light-dark(#1c1f24,#f1f2f4);--mute:light-dark(#565c66,#b0b6c0);--line:light-dark(#d9dce1,#383d46);--pick:light-dark(#e5eef9,#24374f);--soft:light-dark(#f4f5f7,#272b32);--brand:light-dark(#1b62b5,#8dbdf5);--onbrand:light-dark(#fff,#10233a);--band:light-dark(#f4f5f7,#1e2126);--hot:light-dark(#6e4a00,#f5d383);--hotbg:light-dark(#fff1cc,#43371a);--ok:light-dark(#1d6b41,#93d9b0);--okbg:light-dark(#e6f4eb,#1f3a2b);--bad:light-dark(#a02a2a,#f5a3a3);--badbg:light-dark(#fbe9e9,#472525)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light!important}:root[data-mode=dark]{color-scheme:dark!important}
+*{min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+dialog{color:var(--ink);background:var(--card)}dialog::backdrop{background:rgba(8,11,30,.6)}
+[hidden]{display:none!important}
+html.chat,html.chat body{height:100%}html.chat body{display:flex;flex-direction:column;overflow:hidden}
+@media (max-width:899px){#c-root[data-view=people] #c-thread,#c-root[data-view=thread] #c-people{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="font-sans text-base leading-relaxed">
+
+<body class="font-sans text-base leading-relaxed">
+
+<header class="sticky top-0 z-10 border-b border-line bg-card">
+  <div class="flex flex-wrap items-center gap-x-2 gap-y-2 px-4 sm:gap-x-3 py-3 sm:px-6">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M10 4h24a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8H20l-9 7v-7h-1a8 8 0 0 1-8-8V12a8 8 0 0 1 8-8z" fill="var(--brand)"/><path d="M13 19.5l6 6 12-13" fill="none" stroke="var(--onbrand)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="min-w-[110px] flex-1">
+        <h1 class="m-0 font-head text-2xl font-semibold leading-tight" data-t="name"></h1>
+        <p class="m-0 hidden text-sm text-mute lg:block" data-t="tag"></p>
+      </div>
+      <nav class="order-last grid w-full grid-cols-2 gap-1 rounded-xl bg-soft p-1 sm:order-none sm:w-[300px]" aria-label="Pages">
+      <a href="#home" id="nav-home" class="tab" data-t="navh"></a><a href="#chats" id="nav-chats" class="tab" data-t="navc"></a>
+    </nav>
+    <button id="eyeAll" class="btn grid w-11 place-items-center !px-0"></button>
+    <button id="mode" class="btn grid w-11 place-items-center !px-0"></button>
+    <button id="c-help" class="btn !px-3 sm:!px-4"><span class="lg:hidden" aria-hidden="true">؟</span><span class="sr-only lg:not-sr-only" data-c="help"></span></button>
+    <button id="lang" class="btn !px-3 sm:!px-4"></button>
+    <button id="c-add" class="pri flex-1 sm:flex-none" data-c="add"></button>
+  </div>
+</header>
+<div id="home">
+<section class="border-b border-line bg-band"><div class="mx-auto max-w-[1240px] px-4 py-6 sm:px-6">
+<div class="grid gap-6 md:grid-cols-[1.1fr_1fr] md:items-end">
+      <div>
+        <p class="m-0" data-t="total"></p>
+        <p id="total" class="m-0 font-head text-5xl font-semibold leading-tight sm:text-6xl" aria-live="polite"></p>
+        <p class="m-0 text-sm" data-t="rule"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-xl border border-line bg-card px-4 py-3"><p class="m-0 text-sm" data-t="count"></p><p id="count" class="m-0 font-head text-3xl font-medium"></p></div>
+        <button id="needs" class="rounded-xl border border-line bg-hotbg px-4 py-3 text-start text-hot hover:opacity-90"><span class="block text-sm" data-t="needs"></span><span id="needsN" class="block font-head text-3xl font-medium"></span></button>
+      </div>
+    </div>
+</div></section>
+<main class="mx-auto max-w-[1240px] px-4 sm:px-6 py-6">
+  <section>
+    <label for="q" class="block font-medium" data-t="search"></label>
+    <input id="q" type="search" autocomplete="off" class="mt-1 h-14 w-full rounded-xl border-2 border-line bg-card px-4 text-lg text-ink">
+    <div class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-7">
+      <label class="block text-sm text-mute" for="from"><span data-t="from"></span><select id="from" class="ctl"></select></label>
+      <label class="block text-sm text-mute" for="to"><span data-t="to"></span><select id="to" class="ctl"></select></label>
+      <label class="block text-sm text-mute" for="type"><span data-t="type"></span><select id="type" class="ctl"></select></label>
+      <label class="block text-sm text-mute" for="status"><span data-t="status"></span><select id="status" class="ctl"></select></label>
+      <label class="block text-sm text-mute" for="d1"><span data-t="d1"></span><input id="d1" type="date" class="ctl"></label>
+      <label class="block text-sm text-mute" for="d2"><span data-t="d2"></span><input id="d2" type="date" class="ctl"></label>
+      <label class="block text-sm text-mute col-span-2 md:col-span-1" for="min"><span data-t="min"></span><input id="min" type="number" min="0" inputmode="numeric" class="ctl"></label>
+    </div>
+    <div class="mt-4 flex flex-wrap items-center gap-2" id="chips"></div>
+  </section>
+
+  <section class="mt-6 grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
+    <div>
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 id="found" class="m-0 flex-1 font-head text-xl font-medium" aria-live="polite"></h2>
+        <button id="sort" class="btn"></button>
+      </div>
+      <div id="list" class="mt-3 overflow-hidden rounded-xl border border-line bg-card"></div>
+      <button id="more" class="btn mt-3 w-full"></button>
+    </div>
+    <aside id="side" class="hidden rounded-xl border border-line bg-soft p-4 lg:sticky lg:top-4 lg:block"></aside>
+  </section>
+
+  <section class="mt-6">
+    <button id="chartBtn" class="btn" aria-expanded="false" aria-controls="charts"></button>
+    <div id="charts" class="mt-4 grid gap-8 md:grid-cols-3" hidden></div>
+  </section>
+  <p class="mt-6 text-sm text-mute" data-t="sample"></p>
+</main>
+
+<div class="sticky bottom-0 border-t border-line bg-card">
+  <div class="mx-auto flex max-w-[1240px] flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
+    <p id="scope" class="m-0 basis-full text-sm text-mute sm:flex-1 sm:basis-0"></p>
+    <button id="xls" class="btn">Excel</button>
+    <button id="pdf" class="h-11 flex-1 sm:flex-none rounded-lg bg-brand px-5 font-medium text-onbrand hover:opacity-90"></button>
+  </div>
+</div>
+
+</div>
+<div id="chats" class="flex min-h-0 flex-1 flex-col text-[17px]" hidden>
+<div id="c-root" data-view="people" class="grid min-h-0 flex-1 min-[900px]:grid-cols-[380px_1fr]">
+  <nav id="c-people" class="flex min-h-0 flex-col border-e border-line bg-card" aria-label="People">
+    <div class="p-4 pb-2">
+      <label for="c-q" class="block font-semibold" data-c="search"></label>
+      <input id="c-q" type="search" autocomplete="off" class="fld mt-1">
+      <div class="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-soft p-1" id="c-side"></div>
+    </div>
+    <div id="c-list" class="min-h-0 flex-1 overflow-y-auto"></div>
+    <p class="m-0 border-t border-line px-4 py-2 text-sm text-mute" data-c="sample"></p>
+  </nav>
+
+  <main id="c-thread" class="flex min-h-0 flex-col">
+    <div class="border-b border-line bg-card px-4 py-3 sm:px-6">
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="c-back" class="alt min-[900px]:hidden" data-c="back"></button>
+        <div class="min-w-[180px] flex-1"><h2 id="c-who" class="m-0 text-xl font-bold"></h2><p id="c-acc" class="m-0 text-sm text-mute"></p></div>
+        <div class="basis-full sm:basis-auto sm:text-end"><p id="c-total" class="m-0 text-3xl font-bold leading-tight" aria-live="polite"></p><p id="c-count" class="m-0 text-sm text-mute"></p></div>
+      </div>
+      <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_auto_auto]">
+        <select id="c-other" class="fld"></select>
+        <select id="c-month" class="fld"></select>
+        <button id="c-moreBtn" class="fld" aria-controls="c-more"></button>
+        <button id="c-sumBtn" class="fld" aria-controls="c-sum"></button>
+      </div>
+      <div id="c-more" class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4" hidden>
+        <label class="text-sm text-mute" for="c-type"><span data-c="type"></span><select id="c-type" class="fld"></select></label>
+        <label class="text-sm text-mute" for="c-status"><span data-c="status"></span><select id="c-status" class="fld"></select></label>
+        <label class="text-sm text-mute" for="c-min"><span data-c="min"></span><input id="c-min" type="number" min="0" class="fld"></label>
+        <label class="text-sm text-mute" for="c-max"><span data-c="max"></span><input id="c-max" type="number" min="0" class="fld"></label>
+      </div>
+    </div>
+    <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6" id="c-scroll"><div id="c-feed" class="mx-auto max-w-[760px]"></div></div>
+    <div class="flex flex-wrap items-center gap-3 border-t border-line bg-card px-4 py-3 sm:px-6">
+      <button id="c-pdf" class="big basis-full sm:flex-1 sm:basis-0"></button><button id="c-table" class="alt flex-1 sm:flex-none" data-c="table"></button><button id="c-xls" class="alt">Excel</button>
+    </div>
+  </main>
+</div>
+
+</div>
+<dialog id="dlg" class="w-[min(560px,calc(100vw-24px))] rounded-2xl border-0 p-5 sm:p-6"></dialog>
+<div id="toast" role="status" class="fixed inset-x-4 bottom-24 mx-auto flex w-fit max-w-full items-center gap-3 rounded-xl bg-ink px-4 py-3 text-bg" hidden></div>
+
+<dialog id="c-dlg" class="w-[min(520px,calc(100vw-24px))] rounded-2xl border-0 p-5 sm:p-6"></dialog>
+<div id="c-toast" role="status" class="fixed inset-x-4 bottom-24 mx-auto flex w-fit max-w-full items-center gap-3 rounded-xl bg-ink px-5 py-3 text-bg" hidden></div>
+
+<style type="text/tailwindcss">
+@layer components{
+.ctl{@apply mt-1 h-11 w-full rounded-lg border border-line bg-card px-2 text-base text-ink}
+.btn{@apply h-11 rounded-lg border border-line bg-card px-4 text-ink hover:bg-soft}
+.pri{@apply h-11 rounded-lg bg-brand px-5 font-medium text-onbrand hover:opacity-90}
+.tab{@apply grid h-11 place-items-center rounded-lg px-3 text-ink no-underline aria-[current=page]:bg-card aria-[current=page]:font-semibold aria-[current=page]:text-brand}
+.big{@apply min-h-[52px] rounded-xl bg-brand px-5 text-lg font-semibold text-onbrand hover:opacity-90}
+.alt{@apply min-h-[52px] rounded-xl border border-line bg-card px-5 text-lg text-ink hover:bg-soft}
+.fld{@apply h-12 w-full rounded-xl border border-line bg-card px-3 text-base text-ink}
+}
+</style>
+<script>
+const S = { L:'ar', data:[], show:false, open:new Set() }, App = {};
+// Private numbers: first 4 and last 4 only, until the person presses Show.
+const hide = v => { const [a,b] = v.split('@'); return b ? a.slice(0,Math.min(4,Math.ceil(a.length/2)))+'••••@'+b : a.slice(0,4)+(a.length>11?' •••• ':'•••')+a.slice(-4); };
+const full = v => /^\d{16}$/.test(v)||/^EG/.test(v) ? v.replace(/(.{4})(?=.)/g,'$1 ') : v;
+const isOpen = k => S.show||S.open.has(String(k));
+const sec = (k,v) => `<bdi data-k="${k}" data-full="${v}">${isOpen(k)?full(v):hide(v)}</bdi>`;
+const EYE = '<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+const eyeSvg = on => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">${EYE}${on?'':'<path d="M4 20L20 4"/>'}</svg>`;
+const eyeText = on => S.L=='ar' ? (on?'اخفي الأرقام':'اعرض الأرقام') : (on?'Hide numbers':'Show numbers');
+const eye = (k,c='btn w-full mt-3') => `<button class="${c} inline-flex items-center justify-center gap-2" data-eye="${k}" aria-pressed="${isOpen(k)}">${eyeSvg(isOpen(k))}<span>${eyeText(isOpen(k))}</span></button>`;
+const secrets = () => {
+  document.querySelectorAll('[data-full]').forEach(e=>e.textContent=isOpen(e.dataset.k)?full(e.dataset.full):hide(e.dataset.full));
+  document.querySelectorAll('[data-eye]').forEach(b=>{ const on=isOpen(b.dataset.eye); b.setAttribute('aria-pressed',on); b.innerHTML=eyeSvg(on)+`<span>${eyeText(on)}</span>`; });
+  const all=document.getElementById('eyeAll'); all.innerHTML=eyeSvg(S.show); all.setAttribute('aria-pressed',S.show); all.title=(S.L=='ar'?(S.show?'اخفي كل الأرقام':'اعرض كل الأرقام'):(S.show?'Hide all numbers':'Show all numbers')); all.setAttribute('aria-label',all.title);
+};
+const P = {
+ karim:{n:['كريم عادل','Karim Adel'],a:['karim.adel@instapay','karim90@instapay','k.adel.bank@instapay']},
+ laila:{n:['ليلى حسن','Laila Hassan'],a:['laila.hassan@instapay']},
+ sara:{n:['SARA M*****','SARA M*****'],a:['01000000001'],t:'phone'},
+ nour:{n:['AL NOUR T***','AL NOUR T***'],a:['100000000123'],t:'acct'},
+ hany:{n:['Hany S A**','Hany S A**'],a:['01200000044'],t:'wallet'},
+ mona:{n:['MONA F****','MONA F****'],a:['mona.fouad@instapay'],t:'address'},
+ omar:{n:['OMAR K** A***','OMAR K** A***'],a:['EG580010000100000100000000333'],t:'iban'},
+ dina:{n:['DINA R****','DINA R****'],a:['4111111111111111'],t:'card'}
+};
+const TO = ['sara','sara','nour','hany','sara','mona','omar','sara','dina','nour'], AM = [1000,4000,2300,575,10000,3000,2200,9000,500,26400,1500,7620,650,18000];
+const pad = n => String(n).padStart(2,'0');
+S.data = Array.from({length:52},(_,i)=>{
+  const f = i%4==3 ? 'laila' : 'karim', to = TO[(i*3)%10], m = 2+Math.floor(i*11/52), d = 1+(i*7)%27;
+  return {id:i,f,fa:P[f].a[i%P[f].a.length],to,ta:P[to].a[0],ty:P[to].t,a:AM[(i*5)%14],d:`2026-${pad(m)}-${pad(d)}T${pad(9+(i*5)%13)}:${pad((i*17)%60)}`,r:String(100200300400+i*7919137),s:i==17?'fail':'ok'};
+});
+Object.assign(S.data[50],{s:'check',alt:[2700,2100],a:2700}); Object.assign(S.data[33],{s:'check',alt:[9900,9500],a:9900}); Object.assign(S.data[41],{s:'check',d:''});
+
+{ // Home
+const T = {
+ar:{name:'حوّلتلك',tag:'كل صور تحويلاتك مترتبة في مكان واحد',lang:'English',add:'ضيف صور',navh:'الرئيسية',navc:'المحادثات',allof:'شوف كل تحويلات',total:'إجمالي المبلغ',rule:'الناجحة والمتأكدة بس',count:'عدد التحويلات',needs:'محتاجة تأكيدك',search:'دوّر برقم المرجع أو اسم أو رقم أو مبلغ',from:'من',to:'إلى',type:'اتبعت على',status:'الحالة',d1:'من تاريخ',d2:'إلى تاريخ',min:'أقل مبلغ',all:'الكل',ok:'تم بنجاح',check:'محتاج تأكيدك',fail:'فشل',phone:'رقم موبايل',address:'عنوان InstaPay',bank:'حساب بنكي (الكل)',acct:'رقم حساب',iban:'IBAN',wallet:'محفظة',card:'بطاقة',month:'الشهر ده',last:'الشهر اللي فات',clear:'امسح الفلاتر',save:'احفظ الفلتر ده',old:'الأقدم أولاً',new:'الأحدث أولاً',found:n=>`${n} تحويل`,more:n=>`عرض ${n} أخرى`,none:'مفيش تحويلات بالفلاتر دي.',ref:'رقم المرجع',date:'التاريخ والوقت',note:'ملاحظة',living:'نفقات المعيشة',pic:'صورة توضيحية للإيصال',accounts:n=>`${n} حسابات`,ask:'المبلغ مش واضح في الصورة. اختار الصح:',askd:'التاريخ مش ظاهر في الصورة. اكتبه:',nodate:'من غير تاريخ',confirm:'تأكيد',del:'امسح',undo:'رجّعه',deleted:'اتمسح',confirmed:'اتأكد',needv:'اكتب التاريخ والوقت الأول',show:'اعرض الرسوم البيانية',hide:'اخفي الرسوم البيانية',pm:'المبلغ لكل شهر',pr:'أكثر المستلمين',pt:'نوع المستلم',exp:n=>`احفظ ${n} تحويل PDF`,expx:n=>`احفظ ${n} تحويل Excel`,scope:'هيتحفظ:',everything:'كل التحويلات',skipped:n=>`، ما عدا ${n} محتاجة تأكيدك`,cover:'صفحة غلاف بالإجمالي',pics:'صور الإيصالات',hidec:'اخفي الأرقام الخاصة',period:'الفترة',close:'إغلاق',savef:'احفظ الملف',mockx:'ده تصميم للتجربة. في البرنامج الحقيقي الملف هيتحفظ على جهازك.',zero:'مفيش تحويلات نحفظها',addt:'إضافة صور',addp:'اختر مجلداً أو صوراً أو ملف PDF. كل شيء يبقى على جهازك.',addb:'جرّب 6 صور تجريبية',reading:'جارٍ قراءة الصور…',done:'تمت قراءة 6 صور',r1:'أضيفت',r2:'مكررة ولم تُضف',r3:'تحتاج مراجعة',seen:'عرض النتائج',saved:'الفلتر اتحفظ',saven:'اختار فلتر الأول',sample:'كل الأسماء والأرقام هنا بيانات تجريبية. تطبيق مستقل يقرأ صور InstaPay وليس تابعاً لها.',egp:'ج.م',arrow:'إلى'},
+en:{name:'Hawaltlak',tag:'All your transfer screenshots, sorted in one place',lang:'العربية',add:'Add pictures',navh:'Home',navc:'Chats',allof:'See all transfers to',total:'Total amount',rule:'Successful, confirmed payments only',count:'Transfers',needs:'Need your answer',search:'Search by reference, name, number or amount',from:'From',to:'To',type:'Sent to',status:'Status',d1:'From date',d2:'To date',min:'Minimum amount',all:'All',ok:'Successful',check:'Unconfirmed',fail:'Failed',phone:'Phone',address:'InstaPay address',bank:'Bank account (all)',acct:'Account number',iban:'IBAN',wallet:'Wallet',card:'Card',month:'This month',last:'Last month',clear:'Clear filters',save:'Save this filter',old:'Oldest first',new:'Newest first',found:n=>`${n} transfers`,more:n=>`Show ${n} more`,none:'No payments match these filters.',ref:'Reference',date:'Date and time',note:'Note',living:'Living expenses',pic:'Illustration of the receipt',accounts:n=>`${n} accounts`,ask:'The amount is unclear in the picture. Choose the right one:',askd:'The date does not show in the picture. Enter it:',nodate:'No date',confirm:'Confirm',del:'Delete',undo:'Undo',deleted:'Payment deleted',confirmed:'Payment confirmed',needv:'Enter the date and time first',show:'Show charts',hide:'Hide charts',pm:'Amount per month',pr:'Top receivers',pt:'Sent to',exp:n=>`Save ${n} transfers as PDF`,expx:n=>`Save ${n} transfers as Excel`,scope:'Will be saved:',everything:'all transfers',skipped:n=>`, except ${n} that need your answer`,cover:'Cover page with the total',pics:'Receipt pictures',hidec:'Hide private numbers',period:'Period',close:'Close',savef:'Save file',mockx:'This is a design mock-up. In the real app the file is saved to your PC.',zero:'No payments to export',addt:'Add pictures',addp:'Choose a folder, pictures or a PDF. Everything stays on your PC.',addb:'Try 6 sample pictures',reading:'Reading the pictures…',done:'6 pictures read',r1:'Added',r2:'Repeated, not added',r3:'Needs checking',seen:'See results',saved:'Filter saved',saven:'Choose a filter first',sample:'All names and numbers here are made-up samples. An independent app that reads InstaPay screenshots, not affiliated with InstaPay.',egp:'EGP',arrow:'to'}
+};
+let limit=12, newest=true, sel=50, charts=false, added=false, undo=null, tm, saved=[{from:'karim',to:'sara'}];
+const F = ['q','from','to','type','status','d1','d2','min'];
+const $ = i => document.getElementById(i), t = k => T[S.L][k], nm = k => '\u2068'+P[k].n[S.L=='ar'?0:1]+'\u2069', num = v => Math.round(v).toLocaleString('en-US');
+const esc = s => String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const get = () => Object.fromEntries(F.map(k=>[k,$(k).value]));
+const set = o => { F.forEach(k=>$(k).value=o[k]||''); limit=12; draw(); };
+const loc = () => S.L=='ar'?'ar-EG-u-nu-latn':'en-GB';
+const day = d => d ? new Date(d).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'}) : t('nodate');
+const hr = d => d ? new Date(d).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit',hour12:true}) : '';
+const sum = a => a.reduce((x,p)=>x+p.a,0);
+const typeOk = (p,ty) => !ty || p.ty==ty || (ty=='bank' && (p.ty=='acct'||p.ty=='iban'));
+function rows(){
+  const f=get(), q=f.q.trim().toLowerCase().replace(/,/g,'');
+  return S.data.filter(p=>(!f.from||p.f==f.from)&&(!f.to||p.to==f.to)&&typeOk(p,f.type)&&(!f.status||p.s==f.status)&&(!f.d1||p.d.slice(0,10)>=f.d1)&&(!f.d2||(p.d&&p.d.slice(0,10)<=f.d2))&&(!f.min||p.a>=+f.min)&&(!q||[p.r,p.fa,p.ta,p.a,...P[p.f].n,...P[p.to].n].join(' ').toLowerCase().includes(q)))
+   .sort((a,b)=>!a.d-!b.d||(newest?b.d.localeCompare(a.d):a.d.localeCompare(b.d)));
+}
+const badge = s => `<span class="inline-block rounded-md px-2 text-sm ${{ok:'bg-okbg text-ok',check:'bg-hotbg text-hot',fail:'bg-badbg text-bad'}[s]}">${t(s)}</span>`;
+const words = f => { const w=[]; if(f.from)w.push(`${t('from')} ${nm(f.from)}`); if(f.to)w.push(`${t('to')} ${nm(f.to)}`); if(f.type)w.push(t(f.type)); if(f.status)w.push(t(f.status)); if(f.d1)w.push(`${t('d1')} ${f.d1}`); if(f.d2)w.push(`${t('d2')} ${f.d2}`); if(f.min)w.push(`${t('min')} ${num(+f.min)}`); if(f.q)w.push(`“${f.q}”`); return w.join(S.L=='ar'?'، ':', '); };
+const icon = {phone:'M7 2h10v20H7zM11 18h2',wallet:'M3 6h15v3h3v10H3zM16 14h.5',address:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM16 8v6a2.500 2.500 0 0 0 5 0v-2a9 9 0 1 0-4 7.500',acct:'M3 9l9-6 9 6zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18',iban:'M3 9l9-6 9 6zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18',card:'M2 5h20v14H2zM2 10h20'};
+const ic = ty => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" class="shrink-0 text-brand" aria-hidden="true"><path d="${icon[ty]}"/></svg>`;
+
+function detail(p){
+  const bad = p.s=='check', line=(k,v)=>`<div class="flex justify-between gap-3 border-t border-line py-2 text-sm"><span class="text-mute">${t(k)}</span><span class="text-end font-medium break-words">${v}</span></div>`;
+  return `<div class="rounded-xl bg-card p-4 border border-line">
+   <div class="text-center"><p class="m-0 text-sm text-mute">${t('pic')}</p>
+   <p class="mx-auto my-1 w-fit rounded-lg px-3 font-head text-3xl font-semibold ${bad&&p.alt?'bg-hotbg text-hot':''}">${num(p.a)} <span class="text-lg">${t('egp')}</span></p>${badge(p.s)}</div>
+   <div class="mt-3">${line('from',`${nm(p.f)}<br><span class="font-normal text-mute">${sec(p.id,p.fa)}</span>`)}${line('to',`<bdi>${nm(p.to)}</bdi><br><span class="font-normal text-mute">${sec(p.id,p.ta)}</span>`)}${line('type',t(p.ty))}${line('ref',`<bdi>${p.r}</bdi>`)}${line('date',`${day(p.d)} ${hr(p.d)}`)}${line('note',t('living'))}</div>${eye(p.id)}</div>
+   ${bad?`<div class="mt-3 rounded-xl bg-hotbg p-3 text-hot">${p.alt?`<p class="m-0 mb-2">${t('ask')}</p><div class="flex gap-2">${p.alt.map(v=>`<button class="pri flex-1" data-act="amt" data-v="${v}">${num(v)}</button>`).join('')}</div>`:`<label for="fix" class="mb-2 block">${t('askd')}</label><input id="fix" type="datetime-local" class="ctl"><p id="fixe" class="m-0 text-sm" aria-live="polite"></p><button class="pri mt-2 w-full" data-act="date">${t('confirm')}</button>`}</div>`:''}
+   <button class="pri mt-3 h-auto min-h-[44px] w-full py-2" data-act="chat">${t('allof')} ${nm(p.to)}</button><button class="btn mt-2 w-full" data-act="del">${t('del')}</button>`;
+}
+const bars = (h,o) => { const x=Math.max(1,...o.map(e=>e[1])); return `<div><h3 class="m-0 mb-3 font-head text-lg font-medium">${h}</h3>${o.map(e=>`<div class="mb-3"><div class="flex justify-between gap-2 text-sm"><bdi>${e[0]}</bdi><span>${num(e[1])}</span></div><div class="h-3 rounded-full bg-soft"><div class="h-3 rounded-full bg-brand" style="width:${e[1]/x*100}%"></div></div></div>`).join('')}</div>`; };
+const group = (a,k,l) => Object.entries(a.reduce((o,p)=>(o[p[k]]=(o[p[k]]||0)+p.a,o),{})).sort((x,y)=>y[1]-x[1]).slice(0,6).map(e=>[l(e[0]),e[1]]);
+
+function draw(){
+  const R=rows(), good=R.filter(p=>p.s=='ok'), chk=R.filter(p=>p.s=='check').length, exp=R.length-chk, f=get();
+  $('total').innerHTML=`${num(sum(good))} <span class="text-2xl font-medium">${t('egp')}</span>`;
+  $('count').textContent=R.length; $('needsN').textContent=chk; $('found').textContent=t('found')(R.length); $('sort').textContent=t(newest?'new':'old');
+  if(!R.some(p=>p.id==sel)) sel=R[0]?R[0].id:-1;
+  $('list').innerHTML=R.slice(0,limit).map((p,i)=>`<button data-id="${p.id}" aria-pressed="${p.id==sel}" class="grid w-full grid-cols-[1fr_auto] gap-x-4 gap-y-1 px-4 py-3 text-start md:grid-cols-[104px_1fr_1.25fr_90px_106px] md:items-center ${i?'border-t border-line':''} ${p.id==sel?'lg:bg-soft':''} hover:bg-soft">
+    <span class="order-3 text-sm text-mute md:order-none">${day(p.d)}<span class="md:block"> ${hr(p.d)}</span></span>
+    <span class="order-2 col-span-2 md:order-none md:col-span-1"><span class="text-mute md:hidden">${t('from')} </span>${nm(p.f)}<bdi class="hidden truncate text-sm text-mute md:block rtl:text-right">${sec(p.id,p.fa)}</bdi></span>
+    <span class="order-1 flex items-center gap-2 md:order-none">${ic(p.ty)}<span><bdi class="font-medium">${nm(p.to)}</bdi><span class="block text-sm text-mute">${t(p.ty)} ${sec(p.id,p.ta)}</span></span></span>
+    <span class="order-1 font-head text-lg font-medium md:order-none">${num(p.a)}</span>
+    <span class="order-4 md:order-none">${badge(p.s)}</span></button>`).join('')||`<div class="p-8 text-center"><p class="m-0 mb-3">${t('none')}</p><button class="btn" data-clear>${t('clear')}</button></div>`;
+  $('more').hidden=R.length<=limit; $('more').textContent=t('more')(Math.min(12,R.length-limit));
+  const p=S.data.find(x=>x.id==sel); $('side').innerHTML=p?detail(p):''; $('side').style.visibility=p?'':'hidden';
+  $('chartBtn').textContent=t(charts?'hide':'show'); $('chartBtn').setAttribute('aria-expanded',charts); $('charts').hidden=!charts;
+  if(charts){ const mo={}; good.forEach(p=>{const k=p.d.slice(0,7);mo[k]=(mo[k]||0)+p.a}); $('charts').innerHTML=bars(t('pm'),Object.keys(mo).sort().map(k=>[new Date(k+'-01T00:00').toLocaleDateString(loc(),{month:'long'}),mo[k]]))+bars(t('pr'),group(good,'to',nm))+bars(t('pt'),group(good,'ty',t)); }
+  $('pdf').textContent=t('exp')(exp); $('scope').textContent=`${t('scope')} ${words(f)||t('everything')}${chk?t('skipped')(chk):''}`;
+  const now='2026-12', c=(a,l,on)=>`<button class="h-11 rounded-full border px-4 ${on?'border-brand bg-brand text-onbrand':'border-line bg-card hover:bg-soft'}" ${a} aria-pressed="${!!on}">${l}</button>`;
+  $('chips').innerHTML=c('data-m="2026-12-01|2026-12-31"',t('month'),f.d1==now+'-01'&&f.d2==now+'-31')+c('data-m="2026-11-01|2026-11-30"',t('last'),f.d1=='2026-11-01'&&f.d2=='2026-11-30')+saved.map((s,i)=>c(`data-s="${i}"`,'★ '+esc(s.from&&s.to&&Object.values(s).filter(Boolean).length==2?`${nm(s.from)} ${t('arrow')} ${nm(s.to)}`:words(s)),F.every(k=>(s[k]||'')==f[k]))).join('')+`<button class="h-11 px-3 text-brand underline" data-save>${t('save')}</button><button class="h-11 px-3 text-brand underline" data-clear>${t('clear')}</button>`;
+}
+function language(){
+  document.documentElement.lang=S.L; document.documentElement.dir=S.L=='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t)); $('lang').textContent=t('lang');
+  const fill=(id,o)=>{const v=$(id).value;$(id).innerHTML=`<option value="">${t('all')}</option>`+o.map(([a,b])=>`<option value="${a}">${b}</option>`).join('');$(id).value=v};
+  fill('from',['karim','laila'].map(k=>[k,nm(k)+(P[k].a.length>1?` (${t('accounts')(P[k].a.length)})`:'')]));
+  fill('to',['sara','nour','hany','mona','omar','dina'].map(k=>[k,nm(k)])); fill('type',['phone','address','bank','acct','iban','wallet','card'].map(k=>[k,t(k)])); fill('status',['ok','check','fail'].map(k=>[k,t(k)]));
+  draw();
+}
+function toast(m,u){ undo=u; $('toast').innerHTML=`<span>${m}</span>${u?`<button class="h-9 rounded-md px-3 underline" data-undo>${t('undo')}</button>`:''}`; $('toast').hidden=false; clearTimeout(tm); tm=setTimeout(()=>$('toast').hidden=true,6000); }
+const open = h => { $('dlg').innerHTML=h; if(!$('dlg').open)$('dlg').showModal(); };
+const top_ = h => `<div class="mb-3 flex items-center gap-3"><h2 class="m-0 flex-1 font-head text-xl font-medium">${h}</h2><button class="btn" data-close>${t('close')}</button></div>`;
+function act(e){
+  const b=e.target.closest('[data-act]'); if(!b)return; const p=S.data.find(x=>x.id==sel), old=S.data.map(x=>({...x})), back=()=>{S.data=old;draw()};
+  if(b.dataset.act=='chat'){ if($('dlg').open)$('dlg').close(); App.chat.person(p.to); return App.go('chats'); }
+  if(b.dataset.act=='del'){ S.data=S.data.filter(x=>x!=p); toast(t('deleted'),back); }
+  if(b.dataset.act=='amt'){ p.a=+b.dataset.v; p.s='ok'; delete p.alt; toast(t('confirmed'),back); }
+  if(b.dataset.act=='date'){ const v=b.parentElement.querySelector('input').value; if(!v){b.parentElement.querySelector('[aria-live]').textContent=t('needv');return} p.d=v; p.s='ok'; toast(t('confirmed'),back); }
+  if($('dlg').open)$('dlg').close(); draw();
+}
+function exporter(kind){
+  const R=rows().filter(p=>p.s!='check'); if(!R.length)return toast(t('zero'));
+  const ds=R.map(p=>p.d).sort(), tick=(id,k,on)=>`<label class="flex min-h-[44px] items-center gap-3" for="${id}"><input id="${id}" type="checkbox" class="h-5 w-5 accent-[#1b62b5]" ${on?'checked':''}>${t(k)}</label>`;
+  open(top_(t(kind=='pdf'?'exp':'expx')(R.length))+`<div class="rounded-xl border border-line bg-soft p-5 text-ink"><p class="m-0 font-head text-lg">${t('name')}</p><p class="m-0 mt-3 font-head text-4xl font-semibold">${num(sum(R.filter(p=>p.s=='ok')))} ${t('egp')}</p><p class="m-0 mt-2">${esc(words(get()))||t('everything')}</p><p class="m-0 text-sm">${t('period')}: ${day(ds[0])} – ${day(ds[ds.length-1])}</p></div><div class="mt-3">${kind=='pdf'?tick('o1','cover',1)+tick('o2','pics',1):''}${tick('o3','hidec',1)}</div><button class="pri mt-3 w-full" data-file>${t('savef')}</button>`);
+}
+$('list').onclick=e=>{ const b=e.target.closest('[data-id]'); if(!b)return; sel=+b.dataset.id; draw(); if(matchMedia('(min-width:1024px)').matches)$('list').querySelector(`[data-id="${sel}"]`).focus({preventScroll:true}); else open(top_(t('ref'))+detail(S.data.find(p=>p.id==sel))); };
+$('side').onclick=act;
+$('dlg').onclick=e=>{ if(e.target==$('dlg')||e.target.closest('[data-close]'))return $('dlg').close(); act(e);
+  if(e.target.closest('[data-file]')){ $('dlg').close(); toast(t('mockx')); } };
+$('chips').onclick=e=>{ const b=e.target.closest('button'); if(!b)return; const f=get();
+  if(b.dataset.m){ const [a,z]=b.dataset.m.split('|'), on=f.d1==a&&f.d2==z; set({...f,d1:on?'':a,d2:on?'':z}); }
+  else if(b.dataset.s) set(b.getAttribute('aria-pressed')=='true'?{}:saved[b.dataset.s]);
+  else if('save' in b.dataset){ if(!words(f))return toast(t('saven')); if(!saved.some(s=>F.every(k=>(s[k]||'')==f[k])))saved.push(f); draw(); toast(t('saved')); } };
+document.addEventListener('click',e=>{ if(e.target.closest('[data-clear]'))set({}); if(e.target.closest('[data-undo]')){undo&&undo();$('toast').hidden=true} });
+F.forEach(k=>$(k).addEventListener('input',()=>{limit=12;draw()}));
+$('needs').onclick=()=>App.chat.review();
+$('sort').onclick=()=>{newest=!newest;draw()}; $('more').onclick=()=>{limit+=12;draw()};
+$('chartBtn').onclick=()=>{charts=!charts;draw();if(charts)$('charts').scrollIntoView({block:'center'})};
+$('lang').onclick=()=>{S.L=S.L=='ar'?'en':'ar';$('toast').hidden=true;App.chat.hush();language();App.chat.language()};
+$('pdf').onclick=()=>exporter('pdf'); $('xls').onclick=()=>exporter('xls');
+App.home={draw,language,show:o=>{set(o)},state:()=>({f:get(),charts,newest,saved}),load:d=>{charts=d.charts;newest=d.newest;saved=d.saved;F.forEach(k=>$(k).value=d.f[k]||'')}};
+}
+{ // Chats
+const T={
+ar:{ms:'؟',name:'حوّلتلك',help:'إزاي أستخدمه؟',table:'شوفهم في جدول',lang:'English',add:'ضيف صور',search:'دوّر باسم أو رقم أو مبلغ',to:'حوّلت لمين؟',from:'مين حوّل؟',every:'كل الناس',back:'رجوع',n:n=>`${n} تحويل`,fromAll:'من: كل الناس',toAll:'إلى: كل الناس',pf:'من',pt:'إلى',months:'كل الشهور',more:'اختيارات أكتر',less:'إخفاء الاختيارات',sum:'الملخص',nosum:'إخفاء الملخص',type:'اتبعت على',status:'الحالة',min:'المبلغ من',max:'المبلغ إلى',all:'الكل',ok:'تم بنجاح',check:'محتاج تأكيدك',fail:'فشل التحويل',phone:'رقم موبايل',address:'عنوان InstaPay',bank:'حساب بنكي (الكل)',acct:'رقم حساب',iban:'IBAN',wallet:'محفظة',card:'بطاقة',egp:'ج.م',none:'مفيش تحويلات هنا.',clear:'اعرض الكل',ask:n=>`${n} صور مش واضحة ومحتاجة تأكيدك`,start:'أكّدها دلوقتي',q:(a,b)=>`سؤال ${a} من ${b}`,qa:'المبلغ الصح كام؟',qd:'التحويل ده كان إمتى؟',qdn:'التاريخ مش ظاهر في الصورة.',skip:'مش عارف، بعدين',okb:'تمام',need:'اكتب التاريخ والوقت الأول',alldone:'خلصنا! كل الصور متأكدة.',later:'هتلاقي الباقي في "محتاج تأكيدك".',ref:'رقم المرجع',date:'التاريخ',copy:'انسخ رقم المرجع',copied:'اتنسخ',nocopy:'النسخ مش متاح هنا',del:'امسح التحويل',deleted:'اتمسح',undo:'رجّعه',close:'إغلاق',pic:'صورة توضيحية للإيصال',nodate:'من غير تاريخ',pdf:n=>`احفظ ${n} تحويل PDF`,zero:'مفيش تحويلات نحفظها',st:'هيتحفظ إيه؟',who:'مين',when:'إمتى',skipn:n=>`${n} مش متأكدة، ومش هتتحفظ`,hide:'اخفي الأرقام الخاصة',save:'احفظ',mock:'ده تصميم للتجربة. في البرنامج الحقيقي الملف هيتحفظ على جهازك.',addt:'ضيف صور',addp:'اختار الفولدر أو الصور. البرنامج هيرتبها لوحده، وصورك هتفضل على جهازك.',addb:'جرّب بـ 6 صور',reading:'بنقرا الصور…',read:'قرينا 6 صور',r1:'اتضافت',r2:'مكررة، ماضفناهاش',r3:'محتاجة تأكيدك',see:'تمام',h1:'ضيف الصور',h1p:'دوس على الزرار الكبير واختار صور التحويلات.',h2:'اختار الشخص',h2p:'هتلاقي كل تحويلاته مترتبة بالتاريخ.',h3:'احفظ PDF',h3p:'ملف واحد جاهز تبعته أو تطبعه.',sample:'بيانات تجريبية. برنامج مستقل ومش تابع لـ InstaPay.',only:'الناجحة والمتأكدة بس',accs:n=>`${n} حسابات`},
+en:{ms:'?',name:'Hawaltlak',help:'How do I use it?',table:'See as a table',lang:'العربية',add:'Add pictures',search:'Find a name, number or amount',to:'Who did you pay?',from:'Who sent it?',every:'Everyone',back:'Back',n:n=>`${n} transfers`,fromAll:'From: everyone',toAll:'To: everyone',pf:'From',pt:'To',months:'All months',more:'More choices',less:'Hide choices',sum:'Summary',nosum:'Hide summary',type:'Sent to',status:'Status',min:'Amount from',max:'Amount to',all:'All',ok:'Successful',check:'Needs your answer',fail:'Failed',phone:'Phone',address:'InstaPay address',bank:'Bank account (all)',acct:'Account number',iban:'IBAN',wallet:'Wallet',card:'Card',egp:'EGP',none:'No transfers here.',clear:'Show all',ask:n=>`${n} pictures are unclear and need your answer`,start:'Answer now',q:(a,b)=>`Question ${a} of ${b}`,qa:'Which amount is right?',qd:'When was this transfer?',qdn:'The date does not show in the picture.',skip:"I don't know, later",okb:'OK',need:'Enter the date and time first',alldone:'All done! Every picture is confirmed.',later:'The rest are waiting under "Needs your answer".',ref:'Reference',date:'Date',copy:'Copy the reference',copied:'Copied',nocopy:'Copying is not available here',del:'Delete this transfer',deleted:'Deleted',undo:'Bring it back',close:'Close',pic:'Illustration of the receipt',nodate:'No date',pdf:n=>`Save ${n} transfers as PDF`,zero:'No transfers to save',st:'What will be saved?',who:'Who',when:'When',skipn:n=>`${n} not confirmed, so not saved`,hide:'Hide private numbers',save:'Save',mock:'This is a design to try. In the real app the file is saved to your PC.',addt:'Add pictures',addp:'Choose a folder or pictures. The app sorts them for you, and they stay on your PC.',addb:'Try 6 pictures',reading:'Reading the pictures…',read:'6 pictures read',r1:'Added',r2:'Repeated, not added',r3:'Need your answer',see:'OK',h1:'Add the pictures',h1p:'Press the big button and choose your transfer pictures.',h2:'Choose the person',h2p:'All their transfers are there, sorted by date.',h3:'Save a PDF',h3p:'One file, ready to send or print.',sample:'Made-up data. An independent app, not affiliated with InstaPay.',only:'Successful and confirmed only',accs:n=>`${n} accounts`}};
+let mode='to',who='sara',more=false,summ=false,added=false,undo,tm,queue=[],qn=0;
+const $=i=>document.getElementById('c-'+i),t=k=>T[S.L][k],nm=k=>'\u2068'+(P[k].n[S.L=='ar'?0:1]||P[k].n[0])+'\u2069',num=v=>Math.round(v).toLocaleString('en-US'),loc=()=>S.L=='ar'?'ar-EG-u-nu-latn':'en-GB',sum=a=>a.filter(p=>p.s=='ok').reduce((x,p)=>x+p.a,0),F=['q','other','month','type','status','min','max'];
+const day=d=>d?new Date(d).toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'}):t('nodate'),hr=d=>d?new Date(d).toLocaleTimeString(loc(),{hour:'numeric',minute:'2-digit',hour12:true}):'',mon=k=>k?new Date(k+'-01T00:00').toLocaleDateString(loc(),{month:'long',year:'numeric'}):t('nodate');
+const base=()=>{const q=$('q').value.trim().toLowerCase().replace(/,/g,'');return S.data.filter(p=>!q||[p.r,p.fa,p.ta,p.a,...P[p.f].n,...P[p.to].n].join(' ').toLowerCase().includes(q))};
+const K=()=>mode=='to'?['to','f']:['f','to'];
+function rows(){const[a,b]=K(),v=i=>$(i).value,ty=v('type');return base().filter(p=>(!who||p[a]==who)&&(!v('other')||p[b]==v('other'))&&(!v('month')||p.d.slice(0,7)==v('month'))&&(!ty||p.ty==ty||ty=='bank'&&(p.ty=='acct'||p.ty=='iban'))&&(!v('status')||p.s==v('status'))&&(!v('min')||p.a>=+v('min'))&&(!v('max')||p.a<=+v('max'))).sort((x,y)=>!x.d-!y.d||y.d.localeCompare(x.d))}
+const face=k=>`<span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-pick text-xl font-bold text-brand" aria-hidden="true">${k?(P[k].n[S.L=='ar'?0:1]||P[k].n[0])[0]:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/></svg>'}</span>`;
+const mark=s=>s=='ok'?`<span class="text-sm text-brand">✓ ${t('ok')}</span>`:s=='fail'?`<span class="text-sm font-semibold text-bad">✕ ${t('fail')}</span>`:`<span class="rounded-md bg-hotbg px-2 text-sm font-semibold text-hot">${t('ms')} ${t('check')}</span>`;
+const fill=(id,first,o)=>{const e=$(id),v=e.value;e.innerHTML=`<option value="">${first}</option>`+o.map(([a,b])=>`<option value="${a}">${b}</option>`).join('');e.value=o.some(x=>x[0]==v)?v:''};
+
+function draw(){
+  const[a,b]=K(),B=base(),G={};B.forEach(p=>(G[p[a]]=G[p[a]]||[]).push(p));
+  if(who&&!G[who])who='';
+  const ids=Object.keys(G).sort((x,y)=>sum(G[y])-sum(G[x]));
+  $('side').innerHTML=['to','from'].map(m=>`<button data-m="${m}" aria-pressed="${mode==m}" class="min-h-[44px] rounded-lg px-2 ${mode==m?'bg-card font-semibold text-brand':'text-mute'}">${t(m)}</button>`).join('');
+  $('list').innerHTML=['',...ids].map(k=>{const g=k?G[k]:B,c=g.filter(p=>p.s=='check').length;return`<button data-who="${k}" aria-pressed="${who==k}" class="flex w-full items-center gap-3 border-b border-line px-4 py-3 text-start ${who==k?'bg-pick':'hover:bg-soft'}">${face(k)}<span class="flex-1"><span class="block truncate font-semibold">${k?nm(k):t('every')}</span><span class="block text-sm text-mute">${t('n')(g.length)}</span></span><span class="text-end"><span class="block font-semibold">${num(sum(g))}</span>${c?`<span class="inline-block rounded-full bg-hotbg px-2 text-sm font-semibold text-hot" title="${t('check')}">${t('ms')} ${c}</span>`:''}</span></button>`}).join('');
+  const pool=who?G[who]:B;
+  fill('other',t(mode=='to'?'fromAll':'toAll'),[...new Set(pool.map(p=>p[b]))].map(k=>[k,`${t(mode=='to'?'pf':'pt')}: ${nm(k)}`]));
+  fill('month',t('months'),[...new Set(pool.map(p=>p.d.slice(0,7)).filter(Boolean))].sort().reverse().map(m=>[m,mon(m)]));
+  const R=rows(),ex=R.filter(p=>p.s!='check').length,chk=S.data.filter(p=>p.s=='check');
+  $('who').textContent=who?nm(who):t('every');$('acc').innerHTML=who?(P[who].a.length>1?t('accs')(P[who].a.length)+': ':'')+P[who].a.map(v=>sec(who,v)).join(' · ')+' '+eye(who,'ms-1 min-h-[32px] align-middle text-brand underline'):t('only');
+  $('total').innerHTML=`${num(sum(R))} <span class="text-lg">${t('egp')}</span>`;$('count').textContent=t('n')(R.length);
+  $('moreBtn').textContent=t(more?'less':'more');$('moreBtn').setAttribute('aria-expanded',more);$('more').hidden=!more;$('sumBtn').textContent=t(summ?'nosum':'sum');$('sumBtn').setAttribute('aria-expanded',summ);$('pdf').textContent=t('pdf')(ex);
+  const M={};R.forEach(p=>{const k=p.d.slice(0,7);(M[k]=M[k]||[]).push(p)});const ks=Object.keys(M).sort((x,y)=>!x-!y||y.localeCompare(x)),mx=Math.max(1,...ks.map(k=>sum(M[k])));
+  $('feed').innerHTML=(chk.length?`<div class="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-hotbg p-4 text-hot"><p class="m-0 min-w-[200px] flex-1 text-lg font-semibold">${t('ask')(chk.length)}</p><button class="min-h-[52px] rounded-xl bg-hot px-5 text-lg font-semibold text-hotbg" data-ask>${t('start')}</button></div>`:'')
+   +(summ?`<div class="mb-5 rounded-2xl border border-line bg-card p-4" id="c-sum">${ks.filter(Boolean).map(k=>`<div class="mb-2 grid grid-cols-[130px_1fr_auto] items-center gap-3 text-base"><span>${mon(k)}</span><span class="h-4 rounded-full bg-soft"><span class="block h-4 rounded-full bg-brand" style="width:${sum(M[k])/mx*100}%"></span></span><span class="font-semibold">${num(sum(M[k]))}</span></div>`).join('')}</div>`:'')
+   +(ks.map(k=>`<h3 class="mx-auto my-3 w-fit rounded-full border border-line bg-card px-4 text-base font-semibold">${mon(k)}</h3><div class="grid gap-3">${M[k].map(p=>`<button data-id="${p.id}" class="rounded-2xl border border-line bg-card p-4 text-start hover:border-brand"><span class="flex items-start justify-between gap-3"><span class="text-2xl font-bold leading-tight">${num(p.a)} <span class="text-base">${t('egp')}</span></span>${mark(p.s)}</span><span class="mt-1 block">${!who||mode=='to'?`${t('pf')} <b>${nm(p.f)}</b> `:''}${!who||mode=='from'?`${t('pt')} <b>${nm(p.to)}</b>`:''}</span><span class="block text-base text-mute">${day(p.d)}${p.d?'، '.replace('،',S.L=='ar'?'،':',')+hr(p.d):''}</span><span class="block text-sm text-mute">${t(p.ty)}</span></button>`).join('')}</div>`).join('')||`<div class="py-14 text-center"><p class="text-lg">${t('none')}</p><button class="alt" data-cclear>${t('clear')}</button></div>`);
+}
+function language(){document.querySelectorAll('[data-c]').forEach(e=>e.textContent=t(e.dataset.c));$('other').ariaLabel=t(mode=='to'?'pf':'pt');$('month').ariaLabel=t('when');fill('type',t('all'),['phone','address','bank','acct','iban','wallet','card'].map(k=>[k,t(k)]));fill('status',t('all'),['ok','check','fail'].map(k=>[k,t(k)]));draw()}
+function toast(m,u){undo=u;$('toast').innerHTML=`<span>${m}</span>${u?`<button class="min-h-[44px] px-3 font-semibold underline" data-cundo>${t('undo')}</button>`:''}`;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,7000)}
+const open=h=>{$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()},shut=()=>$('dlg').close(),head=h=>`<div class="mb-4 flex items-center gap-3"><h2 class="m-0 flex-1 text-2xl font-bold">${h}</h2><button class="alt" data-close>${t('close')}</button></div>`;
+const line=(k,v)=>`<div class="flex justify-between gap-4 border-t border-line py-2"><span class="text-mute">${k}</span><span class="text-end font-semibold break-words">${v}</span></div>`;
+const slip=(p,h)=>`<div class="rounded-2xl border border-line p-4"><p class="m-0 text-center text-sm text-mute">${t('pic')}</p><p class="mx-auto mb-3 mt-1 w-fit rounded-lg px-3 text-3xl font-bold !leading-normal ${h=='a'?'bg-hotbg text-hot':''}">${num(p.a)} ${t('egp')}</p>${line(t('pf'),`${nm(p.f)}<br><span class="text-sm font-normal text-mute">${sec(p.id,p.fa)}</span>`)}${line(t('pt'),`${nm(p.to)}<br><span class="text-sm font-normal text-mute">${t(p.ty)} ${sec(p.id,p.ta)}</span>`)}${line(t('date'),h=='d'?`<span class="rounded bg-hotbg px-2 text-hot">${t('nodate')}</span>`:`${day(p.d)}<br>${hr(p.d)}`)}${line(t('ref'),`<bdi>${p.r}</bdi>`)}${eye(p.id)}</div>`;
+function ask(){
+  const p=S.data.find(x=>x.id==queue[0]);
+  if(!p){const l=S.data.filter(x=>x.s=='check').length;return open(`<div class="py-6 text-center"><p class="mb-6 text-2xl font-bold">${l?t('later'):t('alldone')}</p><button class="big w-full" data-close>${t('okb')}</button></div>`)}
+  const i=qn-queue.length+1;
+  open(head(t('q')(i,qn))+`<div class="mb-4 h-2 rounded-full bg-soft"><div class="h-2 rounded-full bg-brand" style="width:${i/qn*100}%"></div></div>${slip(p,p.alt?'a':'d')}<p class="mb-3 mt-4 text-xl font-bold">${t(p.alt?'qa':'qd')}</p>${p.alt?`<div class="grid grid-cols-2 gap-3">${p.alt.map(v=>`<button class="big !text-2xl" data-amt="${v}">${num(v)}</button>`).join('')}</div>`:`<label for="c-when" class="mb-1 block">${t('qdn')}</label><input id="c-when" type="datetime-local" class="fld"><p id="c-err" class="m-0 min-h-[28px] text-bad" aria-live="polite"></p><button class="big w-full" data-when>${t('okb')}</button>`}<button class="mt-3 min-h-[48px] w-full text-brand underline" data-skip>${t('skip')}</button>`);
+}
+function saver(k){const R=rows(),E=R.filter(p=>p.s!='check'),c=R.length-E.length;if(!E.length)return toast(t('zero'));const ds=E.map(p=>p.d).sort(),o=$('other').value,sh=d=>new Date(d).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'});
+  open(head(t('st'))+`<div class="rounded-2xl bg-pick p-5 text-center"><p class="m-0 text-4xl font-bold">${num(sum(E))} ${t('egp')}</p><p class="m-0">${t('n')(E.length)}</p></div><div class="mt-3">${line(t('pf'),mode=='from'&&who?nm(who):mode=='to'&&o?nm(o):t('every'))}${line(t('pt'),mode=='to'&&who?nm(who):mode=='from'&&o?nm(o):t('every'))}${line(t('when'),`${sh(ds[0])} – ${sh(ds[ds.length-1])}`)}</div>${c?`<p class="m-0 rounded-xl bg-hotbg p-3 text-hot">${t('skipn')(c)}</p>`:''}<label class="my-2 flex min-h-[48px] items-center gap-3" for="c-hide"><input id="c-hide" type="checkbox" checked class="h-6 w-6 accent-[#0f6b70]">${t('hide')}</label><button class="big w-full" data-file>${t('save')} ${k}</button>`)}
+
+$('list').onclick=e=>{const b=e.target.closest('[data-who]');if(!b)return;who=b.dataset.who;$('other').value=$('month').value='';$('root').dataset.view='thread';draw();$('scroll').scrollTop=0;const n=$('list').querySelector(`[data-who="${who}"]`);n&&n.offsetParent&&n.focus()};
+$('side').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;who='';$('other').value='';draw()};
+$('back').onclick=()=>$('root').dataset.view='people';
+$('feed').onclick=e=>{const b=e.target.closest('[data-id]');
+  if(e.target.closest('[data-ask]')){queue=S.data.filter(p=>p.s=='check').map(p=>p.id);qn=queue.length;ask()}
+  else if(e.target.closest('[data-cclear]')){F.forEach(k=>$(k).value='');draw()}
+  else if(b){const p=S.data.find(x=>x.id==b.dataset.id);if(p.s=='check'){queue=[p.id];qn=1;ask()}else open(head(num(p.a)+' '+t('egp'))+slip(p)+`<div class="mt-2">${mark(p.s)}</div><button class="big mt-3 w-full" data-copy="${p.r}">${t('copy')}</button><button class="mt-2 min-h-[48px] w-full text-bad underline" data-del="${p.id}">${t('del')}</button>`)}};
+$('dlg').onclick=async e=>{const c=s=>e.target.closest(`[data-${s}]`),p=S.data.find(x=>x.id==queue[0]);
+  if(e.target==$('dlg')||c('close'))return shut();
+  if(c('amt')){p.a=+c('amt').dataset.amt;p.s='ok';delete p.alt;queue.shift();draw();ask()}
+  else if(c('when')){if(!$('when').value){$('err').textContent=t('need');return}p.d=$('when').value;p.s='ok';queue.shift();draw();ask()}
+  else if(c('skip')){queue.shift();ask()}
+  else if(c('file')){shut();toast(t('mock'))}
+  else if(c('copy')){const b=c('copy');try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent=t('copied')}catch{b.textContent=t('nocopy')}}
+  else if(c('del')){const old=S.data;S.data=S.data.filter(x=>x.id!=c('del').dataset.del);shut();draw();toast(t('deleted'),()=>{S.data=old;draw()})}
+  else if(c('try')){open(head(t('addt'))+`<p class="py-12 text-center text-xl" role="status">${t('reading')}</p>`);setTimeout(()=>{const n=added?0:4,k=added?0:1;if(!added){added=true;[['karim','sara',3200],['laila','hany',450],['karim','nour',12000],['karim','mona',900],['karim','omar',5100]].forEach(([f,to,a],i)=>S.data.push({id:100+i,f,fa:P[f].a[0],to,ta:P[to].a[0],ty:P[to].t,a,d:`2026-12-28T1${i}:05`,r:String(648005880000+i*131),s:i==4?'check':'ok',...(i==4?{alt:[5100,9100]}:{})}));draw()}
+    if($('dlg').open)open(head(t('read'))+[['r1',n,'bg-pick'],['r3',k,'bg-hotbg text-hot'],['r2',6-n-k,'bg-soft']].map(r=>`<div class="mb-2 flex min-h-[60px] items-center justify-between rounded-xl px-4 text-lg ${r[2]}"><span>${t(r[0])}</span><b class="text-2xl">${r[1]}</b></div>`).join('')+`<button class="big mt-2 w-full" data-close>${t('see')}</button>`)},1100)}};
+document.addEventListener('click',e=>{if(e.target.closest('[data-cundo]')){undo&&undo();$('toast').hidden=true}});
+F.forEach(k=>$(k).addEventListener('input',()=>{if(k=='q'&&$('q').value){who='';$('other').value=$('month').value=''}draw()}));
+$('moreBtn').onclick=()=>{more=!more;if(!more)['type','status','min','max'].forEach(k=>$(k).value='');draw()};$('sumBtn').onclick=()=>{summ=!summ;draw();$('scroll').scrollTop=0};
+$('pdf').onclick=()=>saver('PDF');$('xls').onclick=()=>saver('Excel');
+$('add').onclick=()=>open(head(t('addt'))+`<p class="mb-5 text-lg">${t('addp')}</p><button class="big w-full" data-try>${t('addb')}</button>`);
+$('help').onclick=()=>open(head(t('help'))+['h1','h2','h3'].map((k,i)=>`<div class="mb-4 flex gap-4"><span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-xl font-bold text-onbrand">${i+1}</span><div><p class="m-0 text-lg font-bold">${t(k)}</p><p class="m-0 text-mute">${t(k+'p')}</p></div></div>`).join('')+`<button class="big w-full" data-close>${t('okb')}</button>`);
+const review=()=>{queue=S.data.filter(p=>p.s=='check').map(p=>p.id);qn=queue.length;ask()};
+$('table').onclick=()=>{const o=$('other').value,m=$('month').value;App.home.show({from:mode=='from'?who:o,to:mode=='to'?who:o,d1:m?m+'-01':'',d2:m?m+'-'+new Date(+m.slice(0,4),+m.slice(5),0).getDate():'',type:$('type').value,status:$('status').value});App.go('home')};
+App.chat={draw,language,review,person:k=>{F.forEach(f=>$(f).value='');mode='to';who=k;$('root').dataset.view='thread';draw();$('scroll').scrollTop=0},state:()=>({mode,who}),load:d=>{mode=d.mode;who=d.who},hush:()=>$('toast').hidden=true};
+}
+{ // Both pages
+const sig = () => S.data.map(p=>[p.id,p.s,p.a,p.d]).join();
+let last = sig();
+const sync = () => setTimeout(()=>{ const n=sig(); if(n!=last){ last=n; App.home.draw(); App.chat.draw(); } });
+document.addEventListener('click',sync);
+let view;
+const mode = document.getElementById('mode'), root = document.documentElement;
+const paint = () => {
+  const dark = root.dataset.mode=='dark', name = S.L=='ar' ? (dark?'الوضع الفاتح':'الوضع الغامق') : (dark?'Light theme':'Dark theme');
+  mode.title = name; mode.setAttribute('aria-label',name);
+  mode.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M19 5l-1.400 1.400M6.400 17.600L5 19"/>':'<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>'}</svg>`;
+};
+mode.onclick = () => { root.dataset.mode = root.dataset.mode=='dark'?'light':'dark'; try{localStorage.setItem('hawaltlak-mode',root.dataset.mode)}catch{} paint(); };
+document.getElementById('lang').addEventListener('click',()=>{paint();secrets()});
+document.getElementById('eyeAll').onclick=()=>{ S.show=!S.show; S.open.clear(); secrets(); };
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-eye]'); if(!b)return; const k=b.dataset.eye;
+  if(S.show){ S.show=false; S.open.clear(); } else S.open.has(k)?S.open.delete(k):S.open.add(k); secrets(); });
+const show = () => {
+  const v = location.hash=='#chats' ? 'chats' : 'home'; if(v==view) return; view=v;
+  document.getElementById('home').hidden = v!='home'; document.getElementById('chats').hidden = v!='chats';
+  document.documentElement.classList.toggle('chat',v=='chats');
+  for(const k of ['home','chats']) k==v ? document.getElementById('nav-'+k).setAttribute('aria-current','page') : document.getElementById('nav-'+k).removeAttribute('aria-current');
+  App[v=='home'?'home':'chat'].draw(); scrollTo(0,0);
+};
+App.go = v => { location.hash=v; show(); };
+addEventListener('hashchange',show);
+document.querySelector('header').addEventListener('click',e=>{ const a=e.target.closest('a[href^="#"]'); if(a){ e.preventDefault(); App.go(a.hash.slice(1)); } });
+const hot = window.claude&&window.claude.hot;
+hot&&hot.snapshot&&hot.snapshot(()=>({L:S.L,data:S.data,home:App.home.state(),chat:App.chat.state()}));
+const start = d => { if(d&&d.home){ S.L=d.L; S.data=d.data; } App.home.language(); App.chat.language(); paint(); secrets(); if(d&&d.home){ App.home.load(d.home); App.chat.load(d.chat); App.home.draw(); App.chat.draw(); } show(); };
+hot&&hot.ready ? hot.ready(start) : start(null);
+}
+</script>
+</body>
+</html>

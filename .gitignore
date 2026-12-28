@@ -1,0 +1,49 @@
+# Real payment screenshots and data must never be uploaded.
+# Everything of these types is ignored, in every folder, in small or capital letters. The only picture allowed is the app's icon.
+private/
+data/
+backups/
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[jJ][fF][iI][fF]
+*.[pP][nN][gG]
+*.[wW][eE][bB][pP]
+*.[bB][mM][pP]
+*.[gG][iI][fF]
+*.[hH][eE][iI][cC]
+*.[hH][eE][iI][fF]
+*.[aA][vV][iI][fF]
+*.[tT][iI][fF]
+*.[tT][iI][fF][fF]
+*.[pP][dD][fF]
+*.[xX][lL][sS]
+*.[xX][lL][sS][xX]
+*.[cC][sS][vV]
+*.[dD][bB]
+*.db-*
+*.[sS][qQ][lL][iI][tT][eE]*
+*.[bB][iI][nN]
+*.[zZ][iI][pP]
+*.[rR][aA][rR]
+*.7[zZ]
+*.[eE][xX][eE]
+key.json
+tries.json
+.env
+*.log
+!/packaging/icon.png
+
+# Downloaded with tools/get_languages.py
+tessdata/
+
+__pycache__/
+.pytest_cache/
+.venv/
+/build/
+/dist/
+*.egg-info/
+
+node_modules/
+package-lock.json
+# Added by a VS Code extension, not part of this project
+.github/modernize/

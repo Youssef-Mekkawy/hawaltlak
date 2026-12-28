@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "scripts": { "css": "tailwindcss -c tailwind.config.js -i app.source.css -o ../hawaltlak/web/app.css" },
+  "devDependencies": { "tailwindcss": "3.4.16" }
+}

@@ -1,0 +1,29 @@
+/* Source of hawaltlak/web/app.css. Rebuild with: npm run css (inside design/) */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@font-face{font-family:Plex;font-weight:400;font-display:swap;src:url(fonts/plex-400.woff2) format('woff2')}
+@font-face{font-family:Plex;font-weight:500;font-display:swap;src:url(fonts/plex-500.woff2) format('woff2')}
+@font-face{font-family:Plex;font-weight:600;font-display:swap;src:url(fonts/plex-600.woff2) format('woff2')}
+@font-face{font-family:Alexandria;font-weight:100 900;font-display:swap;src:url(fonts/alexandria.woff2) format('woff2')}
+
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16181c);--card:light-dark(#fff,#1e2126);--ink:light-dark(#1c1f24,#f1f2f4);--mute:light-dark(#565c66,#b0b6c0);--line:light-dark(#d9dce1,#383d46);--pick:light-dark(#e5eef9,#24374f);--soft:light-dark(#f4f5f7,#272b32);--brand:light-dark(#1b62b5,#8dbdf5);--onbrand:light-dark(#fff,#10233a);--band:light-dark(#f4f5f7,#1e2126);--hot:light-dark(#6e4a00,#f5d383);--hotbg:light-dark(#fff1cc,#43371a);--ok:light-dark(#1d6b41,#93d9b0);--okbg:light-dark(#e6f4eb,#1f3a2b);--bad:light-dark(#a02a2a,#f5a3a3);--badbg:light-dark(#fbe9e9,#472525)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light!important}:root[data-mode=dark]{color-scheme:dark!important}
+*{min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+dialog{color:var(--ink);background:var(--card)}dialog::backdrop{background:rgba(8,11,30,.6)}
+[hidden]{display:none!important}
+html.chat,html.chat body{height:100%}html.chat body{display:flex;flex-direction:column;overflow:hidden}
+@media (max-width:899px){#c-root[data-view=people] #c-thread,#c-root[data-view=thread] #c-people{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@layer components{
+.ctl{@apply mt-1 h-11 w-full rounded-lg border border-line bg-card px-2 text-base text-ink}
+.btn{@apply h-11 rounded-lg border border-line bg-card px-4 text-ink hover:bg-soft}
+.pri{@apply h-11 rounded-lg bg-brand px-5 font-medium text-onbrand hover:opacity-90}
+.tab{@apply grid h-11 place-items-center rounded-lg px-3 text-ink no-underline aria-[current=page]:bg-card aria-[current=page]:font-semibold aria-[current=page]:text-brand}
+.big{@apply min-h-[52px] rounded-xl bg-brand px-5 text-lg font-semibold text-onbrand hover:opacity-90}
+.alt{@apply min-h-[52px] rounded-xl border border-line bg-card px-5 text-lg text-ink hover:bg-soft}
+.fld{@apply h-12 w-full rounded-xl border border-line bg-card px-3 text-base text-ink}
+}
