@@ -58,7 +58,8 @@ def card_masked(text: str) -> Optional[str]:
     """A card as '4111 **** **** 1111'. The middle digits are never kept:
     to see them, the person opens the original picture."""
     t = re.sub(r"[\s\-]", "", text)
-    if re.fullmatch(r"\d{16}", t) and luhn_ok(t):
+    # Payment cards start with 2 to 6. One in ten bank account numbers passes the Luhn check by chance.
+    if re.fullmatch(r"[2-6]\d{15}", t) and luhn_ok(t):
         return f"{t[:4]} **** **** {t[-4:]}"
     if re.fullmatch(r"[\d*xX•.]{8,19}", t) and re.search(r"[*xX•]{4,}", t) and re.search(r"\d{4}$", t):
         first = re.match(r"\d{4}", t)

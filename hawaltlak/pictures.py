@@ -110,7 +110,12 @@ def _page_picture(page) -> bytes:
 
 def cover_private(img: np.ndarray, boxes: dict, accounts: dict) -> bytes:
     """Cover the middle of each account in the picture, like the app shows it:
-    first 4 and last 4 stay. Returns a JPEG."""
+    first 4 and last 4 stay. Returns a JPEG.
+    If the reader did not find where an account is, nobody knows what to cover, so all of the picture is blurred."""
+    if not {"sender_account", "receiver_account"} <= set(boxes):
+        h, w = img.shape[:2]
+        small = cv2.resize(img, (18, max(1, round(18 * h / w))), interpolation=cv2.INTER_AREA)
+        img = cv2.resize(small, (w, h), interpolation=cv2.INTER_LINEAR)
     for field, box in boxes.items():
         value = accounts.get(field)
         x, y, w, h = box

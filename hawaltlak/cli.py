@@ -31,7 +31,7 @@ COLUMNS = ["file", "result", "amount", "date", "reference", "sender_name", "send
 def find(paths: list[str]) -> list[Path]:
     out = []
     for p in map(Path, paths):
-        out += sorted(f for f in p.rglob("*") if f.suffix.lower() in FILES) if p.is_dir() else [p]
+        out += sorted(f for f in p.rglob("*") if f.suffix.lower() in FILES and f.is_file()) if p.is_dir() else [p]
     return out
 
 

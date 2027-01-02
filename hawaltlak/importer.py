@@ -33,11 +33,15 @@ def add_files(store: Store, files: Iterable[tuple[str, bytes]], workers: int = 0
         old = {p.sha: store.known(p.sha) for p in pics if not p.error}
         with ThreadPoolExecutor(workers or min(12, os.cpu_count() or 2)) as pool:
             jobs = [None if old.get(p.sha) else pool.submit(_read, p) for p in pics]
-            for pic, job in zip(pics, jobs):
-                if job is None:
-                    o = old[pic.sha]
-                    yield {"name": pic.name, "result": "deleted" if o["deleted_at"] else "repeated", "payment_id": o["id"]}
-                    continue
-                _, p, error = job.result()
-                yield {"name": pic.name, "result": error} if error else {"name": pic.name, **store.add(pic, p)}
+            try:
+                for pic, job in zip(pics, jobs):
+                    if job is None:
+                        o = old[pic.sha]
+                        store.repair_picture(pic)
+                        yield {"name": pic.name, "result": "deleted" if o["deleted_at"] else "repeated", "payment_id": o["id"]}
+                        continue
+                    _, p, error = job.result()
+                    yield {"name": pic.name, "result": error} if error else {"name": pic.name, **store.add(pic, p)}
+            finally:
+                pool.shutdown(wait=False, cancel_futures=True)  # stopped in the middle: do not read the rest
         guard.rest()

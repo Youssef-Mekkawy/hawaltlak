@@ -5,11 +5,12 @@ from __future__ import annotations
 import json
 import os
 import re
+import secrets
 import sys
 import threading
 import zipfile
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -32,13 +33,19 @@ CREATE TABLE IF NOT EXISTS payments(
   receiver_name TEXT NOT NULL DEFAULT '', receiver_account TEXT, receiver_type TEXT NOT NULL,
   status TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
   problems TEXT NOT NULL DEFAULT '{}', options TEXT NOT NULL DEFAULT '{}', boxes TEXT NOT NULL DEFAULT '{}',
-  picture_id INTEGER REFERENCES pictures(id), added_at TEXT NOT NULL, deleted_at TEXT);
-CREATE TABLE IF NOT EXISTS people(id INTEGER PRIMARY KEY, name TEXT NOT NULL DEFAULT '');
-CREATE TABLE IF NOT EXISTS accounts(account TEXT PRIMARY KEY, person_id INTEGER NOT NULL REFERENCES people(id));
+  picture_id INTEGER REFERENCES pictures(id), added_at TEXT NOT NULL, deleted_at TEXT,
+  edited_at TEXT NOT NULL DEFAULT '', bin_at TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS people(id INTEGER PRIMARY KEY, name TEXT NOT NULL DEFAULT '',
+  uid TEXT NOT NULL DEFAULT '', named_at TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS accounts(account TEXT PRIMARY KEY, person_id INTEGER NOT NULL REFERENCES people(id),
+  moved_at TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
 
 
+# When something was changed, for sync.py. Empty: never changed by a person. Older databases get these columns.
+TIMES = {"payments": ("edited_at", "bin_at"), "people": ("uid", "named_at"), "accounts": ("moved_at",)}
+OLD = "0001"  # changed before the times were kept
 TABLES = ("people", "accounts", "pictures", "payments", "settings")
 PLAIN = b"SQLite format 3\0"  # how a database that is not encrypted starts
 
@@ -64,6 +71,16 @@ def home() -> Path:
 
 def now() -> str:
     return datetime.now().isoformat(" ", "seconds")
+
+
+def good_date(d: datetime) -> bool:
+    """A real year (typing "26" in the date box gives the year 0026), and a plain local time as in the pictures."""
+    return d.tzinfo is None and 2000 <= d.year < 2100
+
+
+def tidy(name: str) -> str:
+    """Without invisible control characters, which Excel files and the database refuse."""
+    return re.sub(r"[\x00-\x1f\x7f\ud800-\udfff]+", " ", name).strip()[:80]
 
 
 def connect(file: Path, key: Optional[str] = None):
@@ -121,7 +138,13 @@ class Store:
         self.db = connect(file, self.vault.database)
         self.db.execute("PRAGMA foreign_keys=ON")
         self.db.executescript(SCHEMA)
+        for table, columns in TIMES.items():
+            have = {r[1] for r in self.db.execute(f"PRAGMA table_info({table})")}
+            for c in columns:
+                if c not in have:
+                    self.db.execute(f"ALTER TABLE {table} ADD COLUMN {c} TEXT NOT NULL DEFAULT ''")
         self.db.commit()
+        self.fill_times()
 
     def close(self):
         self.db.close()
@@ -182,8 +205,44 @@ class Store:
     def read_picture(self, sha: str) -> bytes:
         return self.vault.unseal((self.pictures / self.vault.name(sha)).read_bytes(), sha)
 
+    def repair_picture(self, pic: Picture):
+        """The same picture was added again: use it if our copy is missing or damaged."""
+        try:
+            self.read_picture(pic.sha)
+        except (OSError, ValueError):
+            write_safely(self.pictures / self.vault.name(pic.sha), self.vault.seal(pic.data, pic.sha))
+
     def _one(self, sql, *args):
         return self.db.execute(sql, args).fetchone()
+
+    # ---------- times of changes ----------
+
+    def stamp(self) -> str:
+        """The time now in UTC, but always later than every time seen before, even if a clock is wrong."""
+        t = datetime.now(timezone.utc).replace(tzinfo=None)
+        last = self.setting("clock", "")
+        if last and t.isoformat(timespec="microseconds") <= last:
+            t = datetime.fromisoformat(last) + timedelta(microseconds=1)
+        t = t.isoformat(timespec="microseconds")
+        self._put("clock", t)
+        return t
+
+    def fill_times(self):
+        """For rows from before the times were kept, and for new people."""
+        with self.lock, self.db:
+            for r in self.db.execute("SELECT id FROM people WHERE uid=''").fetchall():
+                self.db.execute("UPDATE people SET uid=? WHERE id=?", (secrets.token_hex(8), r["id"]))
+            self.db.execute("UPDATE people SET named_at=? WHERE name<>'' AND named_at=''", (OLD,))
+            self.db.execute("UPDATE accounts SET moved_at=? WHERE moved_at='' AND (person_id IS ? OR person_id IN "
+                            "(SELECT person_id FROM accounts GROUP BY person_id HAVING COUNT(*)>1))", (OLD, self.setting("me")))
+            self.db.execute("UPDATE payments SET bin_at=deleted_at WHERE deleted_at IS NOT NULL AND bin_at=''")
+
+    def _moved(self, person: int):
+        """The person chose which accounts belong here."""
+        self.db.execute("UPDATE accounts SET moved_at=? WHERE person_id=?", (self.stamp(), person))
+
+    def _new_person(self) -> int:
+        return self.db.execute("INSERT INTO people(name,uid) VALUES('',?)", (secrets.token_hex(8),)).lastrowid
 
     # ---------- adding ----------
 
@@ -232,8 +291,8 @@ class Store:
         r = self._one("SELECT person_id FROM accounts WHERE account=?", account)
         if r:
             return r["person_id"]
-        pid = self.db.execute("INSERT INTO people(name) VALUES('')").lastrowid
-        self.db.execute("INSERT INTO accounts VALUES(?,?)", (account, pid))
+        pid = self._new_person()
+        self.db.execute("INSERT INTO accounts(account,person_id) VALUES(?,?)", (account, pid))
         return pid
 
     # ---------- reading ----------
@@ -247,7 +306,7 @@ class Store:
 
     @staticmethod
     def _out(r) -> dict:
-        d = {k: r[k] for k in r.keys() if k not in ("boxes",)}
+        d = {k: r[k] for k in r.keys() if k not in ("boxes", "edited_at", "bin_at")}
         d["amount"] = None if r["amount"] is None else r["amount"] / 100
         for k in ("problems", "options"):
             d[k] = json.loads(r[k])
@@ -272,7 +331,7 @@ class Store:
             payments = [self._out(r) for r in self.db.execute("SELECT * FROM payments ORDER BY id")]
             owner = {r["account"]: r["person_id"] for r in self.db.execute("SELECT * FROM accounts")}
             given = {r["id"]: r["name"] for r in self.db.execute("SELECT * FROM people")}
-            settings = {r["key"]: json.loads(r["value"]) for r in self.db.execute("SELECT * FROM settings WHERE key NOT IN ('pin', 'backup', 'tries')")}
+            settings = {r["key"]: json.loads(r["value"]) for r in self.db.execute("SELECT * FROM settings WHERE key NOT IN ('pin', 'backup', 'tries', 'sync', 'clock', 'removed')")}
         names, accounts = defaultdict(Counter), defaultdict(list)
         for a, person in owner.items():
             accounts[person].append(a)
@@ -281,7 +340,7 @@ class Store:
                 p[who] = owner.get(p[who + "_account"])
                 if p[who] and p[who + "_name"]:
                     names[p[who]][p[who + "_name"]] += 1
-        people = {i: {"name": given[i] or (names[i].most_common(1)[0][0] if names[i] else ""),
+        people = {i: {"name": given[i] or min(names[i], key=lambda n: (-names[i][n], n), default=""),
                       "own_name": bool(given[i]), "accounts": sorted(accounts[i])} for i in given if accounts[i]}
         me = settings.get("me")
         me = me if me in people else None
@@ -329,11 +388,14 @@ class Store:
             if not 0 < amount < 10 ** 12:
                 raise Problem("bad_amount")
             try:
-                date = datetime.fromisoformat(values["date"]).isoformat("T", "minutes")
+                date = datetime.fromisoformat(values["date"])
             except (TypeError, ValueError):
                 raise Problem("bad_date")
+            if not good_date(date):
+                raise Problem("bad_date")
+            date = date.isoformat("T", "minutes")
             reference = re.sub(r"\s", "", rules.western(values["reference"])) or None
-            if reference and not re.fullmatch(r"\d{12}", reference):
+            if reference and not guard.REFERENCE.fullmatch(reference):
                 raise Problem("bad_reference")
             if reference:
                 same = self._one("SELECT id FROM payments WHERE reference=? AND id<>?", reference, pid)
@@ -357,8 +419,8 @@ class Store:
             for v in clean.values():
                 self._person(v)
             self.db.execute("UPDATE payments SET amount=?,date=?,reference=?,sender_account=?,receiver_account=?,"
-                            "receiver_type=?,status=?,problems='{}',options='{}' WHERE id=?",
-                            (amount, date, reference, clean["sender"], clean["receiver"], rtype, values["status"], pid))
+                            "receiver_type=?,status=?,problems='{}',options='{}',edited_at=? WHERE id=?",
+                            (amount, date, reference, clean["sender"], clean["receiver"], rtype, values["status"], self.stamp(), pid))
             self._forget_empty_people()
         return self.payment(pid)
 
@@ -367,16 +429,28 @@ class Store:
         self.db.execute("DELETE FROM accounts WHERE person_id IS NOT ? AND account NOT IN (SELECT sender_account FROM payments WHERE sender_account IS NOT NULL "
                         "UNION SELECT receiver_account FROM payments WHERE receiver_account IS NOT NULL)", (self.setting("me"),))
         self.db.execute("DELETE FROM people WHERE id NOT IN (SELECT person_id FROM accounts)")
+        self._forget_old_ids()
+
+    def _forget_old_ids(self):
+        """SQLite gives the number of a removed person to the next new one. Without this, a stranger
+        could become the owner, or inherit "not the same person" answers."""
+        have = {r["id"] for r in self.db.execute("SELECT id FROM people")}
+        if self.setting("me") not in have:
+            self.db.execute("DELETE FROM settings WHERE key='me'")
+        pairs = self.setting("not_same", [])
+        left = [p for p in pairs if set(p) <= have]
+        if left != pairs:
+            self._put("not_same", left)  # not set_setting: that would save the half-finished change around this
 
     def delete(self, pid: int, deleted: bool = True):
         """Moves to the bin or brings back. Nothing is ever erased."""
         self.payment(pid)
         with self.lock, self.db:
-            self.db.execute("UPDATE payments SET deleted_at=? WHERE id=?", (now() if deleted else None, pid))
+            self.db.execute("UPDATE payments SET deleted_at=?, bin_at=? WHERE id=?", (now() if deleted else None, self.stamp(), pid))
 
     def rename(self, person: int, name: str):
         with self.lock, self.db:
-            if not self.db.execute("UPDATE people SET name=? WHERE id=?", (name.strip()[:80], person)).rowcount:
+            if not self.db.execute("UPDATE people SET name=?, named_at=? WHERE id=?", (tidy(name), self.stamp(), person)).rowcount:
                 raise Problem("not_found")
 
     def merge(self, ids: list[int]) -> int:
@@ -391,9 +465,13 @@ class Store:
             for i in ids[1:]:
                 self.db.execute("UPDATE accounts SET person_id=? WHERE person_id=?", (keep, i))
                 self.db.execute("DELETE FROM people WHERE id=?", (i,))
-            self.db.execute("UPDATE people SET name=? WHERE id=?", (name, keep))
+            self.db.execute("UPDATE people SET name=?, named_at=? WHERE id=?", (name, self.stamp() if name else "", keep))
+            self._moved(keep)
             if self.setting("me") in ids:
-                self.set_setting("me", keep)
+                self._put("me", keep)
+            # What was said about a joined person now counts for the person who stays.
+            pairs = {tuple(sorted(keep if i in ids else i for i in p)) for p in self.setting("not_same", [])}
+            self._put("not_same", sorted([a, b] for a, b in pairs if a != b))
         return keep
 
     # ---------- my accounts ----------
@@ -408,9 +486,10 @@ class Store:
         with self.lock, self.db:
             me = self.state()["me"]
             if not me:
-                me = self.db.execute("INSERT INTO people(name) VALUES('')").lastrowid
-                self.set_setting("me", me)
-            self.db.execute("INSERT INTO accounts VALUES(?,?) ON CONFLICT(account) DO UPDATE SET person_id=excluded.person_id", (account, me))
+                me = self._new_person()
+                self._put("me", me)
+            self.db.execute("INSERT INTO accounts(account,person_id) VALUES(?,?) ON CONFLICT(account) DO UPDATE SET person_id=excluded.person_id", (account, me))
+            self._moved(me)
             self._forget_empty_people()
 
     def claim(self, person: int):
@@ -422,7 +501,9 @@ class Store:
             if state["me"] and state["me"] != person:
                 self.merge([state["me"], person])
             else:
-                self.set_setting("me", person)
+                with self.db:
+                    self._put("me", person)
+                    self._moved(person)
 
     def remove_mine(self, account: str):
         with self.lock, self.db:
@@ -430,8 +511,11 @@ class Store:
             r = self._one("SELECT person_id FROM accounts WHERE account=?", account)
             if not me or not r or r["person_id"] != me:
                 raise Problem("not_found")
-            new = self.db.execute("INSERT INTO people(name) VALUES('')").lastrowid
+            new = self._new_person()
             self.db.execute("UPDATE accounts SET person_id=? WHERE account=?", (new, account))
+            self._moved(new)
+            # Kept for sync: an account that no transfer uses is forgotten now, and another device would bring it back.
+            self._put("removed", {**self.setting("removed", {}), account: self.stamp()})
             self._forget_empty_people()
         self.refuse([me, new])
 
@@ -441,14 +525,16 @@ class Store:
             accounts = [r["account"] for r in self.db.execute("SELECT account FROM accounts WHERE person_id=? ORDER BY account", (person,))]
             ids = [person]
             for a in accounts[1:]:
-                new = self.db.execute("INSERT INTO people(name) VALUES('')").lastrowid
+                new = self._new_person()
                 self.db.execute("UPDATE accounts SET person_id=? WHERE account=?", (new, a))
                 ids.append(new)
+            for i in ids:
+                self._moved(i)
         self.refuse(ids)  # do not suggest joining them again
 
     def refuse(self, ids: list[int]):
-        ids = sorted(ids)
         with self.lock:
+            ids = sorted(i for i in set(ids) if self._one("SELECT 1 FROM people WHERE id=?", i))
             no = self.setting("not_same", [])
             no += [[a, b] for i, a in enumerate(ids) for b in ids[i + 1:] if [a, b] not in no]
             self.set_setting("not_same", no)
@@ -460,7 +546,10 @@ class Store:
 
     def set_setting(self, key: str, value):
         with self.lock, self.db:
-            self.db.execute("INSERT INTO settings VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, json.dumps(value)))
+            self._put(key, value)
+
+    def _put(self, key: str, value):
+        self.db.execute("INSERT INTO settings VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, json.dumps(value)))
 
     def remove_setting(self, key: str):
         with self.lock, self.db:
@@ -479,13 +568,14 @@ class Store:
         try:
             out.executescript(SCHEMA)
             with self.lock:
-                copy_rows(self.db, out, ("pin", "tries"))
+                copy_rows(self.db, out, ("pin", "tries", "sync"))  # nor the keys of sync
         finally:
             out.close()
 
     def load_rows(self, source, keep: tuple):
         with self.lock:
             copy_rows(source, self.db, keep)
+            self.fill_times()
         self.damaged = ""
 
     @staticmethod
@@ -502,9 +592,11 @@ class Store:
                     raise ValueError("amount")
                 if r["date"] is not None:
                     datetime.fromisoformat(r["date"])
+                if r["reference"] is not None and not guard.REFERENCE.fullmatch(r["reference"]):
+                    raise ValueError("reference")
                 if r["receiver_type"] not in TYPES | {UNKNOWN} or r["status"] not in ("successful", "failed", "unknown"):
                     raise ValueError("type")
-                for k in ("reference", "sender_name", "sender_account", "receiver_name", "receiver_account", "note", "added_at", "deleted_at"):
+                for k in ("reference", "sender_name", "sender_account", "receiver_name", "receiver_account", "note", "added_at", "deleted_at", "edited_at", "bin_at"):
                     guard.text(r[k], 500)
                 if not all(isinstance(guard.simple(json.loads(r[k])), dict) for k in ("problems", "options")):
                     raise ValueError("problems")
@@ -513,7 +605,7 @@ class Store:
                 if not re.fullmatch(r"[0-9a-f]{64}", r["sha"]) or r["ext"] not in ("jpg", "png", "webp", "bmp"):
                     raise ValueError("picture")
                 guard.text(r["name"], 1000)
-            for t, k in (("people", "name"), ("accounts", "account")):
+            for t, k in (("people", "name"), ("people", "uid"), ("people", "named_at"), ("accounts", "account"), ("accounts", "moved_at")):
                 for r in trial.db.execute(f"SELECT {k} FROM {t}"):
                     guard.text(r[0], 500)
             settings = {r["key"]: json.loads(r["value"]) for r in trial.db.execute("SELECT * FROM settings")}

@@ -81,5 +81,5 @@ c("pdf").onclick = () => exporter("pdf", rows(), words());
 c("xls").onclick = () => exporter("xlsx", rows(), words());
 c("table").onclick = () => {
   const o = c("other").value, m = c("month").value;
-  goHome({ from: mode === "from" ? who : o, to: mode !== "from" ? who : o, dir: S.me && !who && !o ? { to: "out", from: "in", others: "others" }[mode] : "", d1: m && m + "-01", d2: m && m + "-" + new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), type: c("type").value, status: c("status").value, min: c("min").value, q: c("q").value });
+  goHome({ from: mode === "from" ? who : o, to: mode !== "from" ? who : o, dir: S.me && !who && !o ? { to: "out", from: "in", others: "others" }[mode] : "", d1: m && m + "-01", d2: m && m + "-" + new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), type: c("type").value, status: c("status").value, min: c("min").value, max: c("max").value, q: c("q").value });
 };
