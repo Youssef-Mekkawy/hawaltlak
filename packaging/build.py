@@ -38,7 +38,7 @@ def tesseract() -> list[Path]:
 
 
 def freeze() -> Path:
-    runpy.run_path(str(ROOT / "tools" / "get_languages.py"))
+    runpy.run_path(str(ROOT / "tools" / "get_languages.py"), run_name="__main__")
     sep = ":" if not WINDOWS else ";"
     options = ["--noconfirm", "--clean", "--windowed", "--name", "Hawaltlak", "--distpath", BUILD / "app", "--workpath", BUILD / "work",
                "--specpath", BUILD, "--paths", ROOT, "--icon", HERE / ("icon.icns" if MAC else "icon.ico"),
