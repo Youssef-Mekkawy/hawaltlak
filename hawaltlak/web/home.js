@@ -1,7 +1,7 @@
 // The first page: totals, filters, the table and charts.
 import { S, $, t, esc, num, sum, day, hour, month, typeOk, TYPES, sec, nm, rawName, matches, query, fill, badge, card, cardClick, details, review, exporter, api, load, onDraw, drawAll, addDialog, mineDialog, signed, flows, toast } from "./shared.js";
 
-const F = ["q", "from", "to", "dir", "type", "status", "d1", "d2", "min"];
+const F = ["q", "from", "to", "dir", "type", "status", "d1", "d2", "min", "max"];
 let later = false, limit = 20, newest = true, sel = 0, charts = false;
 const get = () => Object.fromEntries(F.map(k => [k, $(k).value]));
 const draw = () => { drawHome(); };
@@ -11,7 +11,7 @@ const same = (a, b) => F.every(k => (a[k] || "") === (b[k] || ""));
 function rows() {
   const f = get(), q = query(f.q), bin = f.status === "bin";
   return S.all.filter(p => p.deleted === bin && (!f.from || p.f === f.from) && (!f.to || p.to === f.to) && (!f.dir || (p.dir || "others") === f.dir) && typeOk(p, f.type) && (!f.status || bin || p.s === f.status)
-    && (!f.d1 || p.d.slice(0, 10) >= f.d1) && (!f.d2 || (p.d && p.d.slice(0, 10) <= f.d2)) && (!f.min || p.a >= +f.min) && matches(p, q))
+    && (!f.d1 || p.d.slice(0, 10) >= f.d1) && (!f.d2 || (p.d && p.d.slice(0, 10) <= f.d2)) && (!f.min || p.a >= +f.min) && (!f.max || p.a <= +f.max) && matches(p, q))
     .sort((a, b) => !a.d - !b.d || (newest ? b.d.localeCompare(a.d) || b.id - a.id : a.d.localeCompare(b.d) || a.id - b.id));
 }
 export const words = f => {
@@ -24,6 +24,7 @@ export const words = f => {
   if (f.d1) w.push(`${t("d1")} ${f.d1}`);
   if (f.d2) w.push(`${t("d2")} ${f.d2}`);
   if (f.min) w.push(`${t("min")} ${num(+f.min)}`);
+  if (f.max) w.push(`${t("max")} ${num(+f.max)}`);
   if (f.q) w.push(`"${f.q}"`);
   return w.join(S.L === "ar" ? "، " : ", ");
 };
@@ -41,8 +42,6 @@ function drawHome() {
   fill($("to"), t("all"), people("to").map(k => [k, label(k)]));
   fill($("dir"), t("all"), S.me ? ["in", "out", "self", "others"].map(k => [k, t(k)]) : []);
   $("dirBox").hidden = !S.me;
-  $("filters").classList.toggle("lg:grid-cols-7", !S.me);
-  $("filters").classList.toggle("lg:grid-cols-4", !!S.me);
   fill($("type"), t("all"), TYPES.map(k => [k, t(k)]));
   fill($("status"), t("all"), ["ok", "check", "fail", "bin"].map(k => [k, t(k)]));
   const R = rows(), f = get(), good = R.filter(p => p.s === "ok"), chk = R.filter(p => p.s === "check").length;

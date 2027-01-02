@@ -57,7 +57,7 @@ export async function load() {
     id: p.id, f: String(p.sender ?? 0), fa: p.sender_account, to: String(p.receiver ?? 0), ta: p.receiver_account, ty: p.receiver_type, a: p.amount, d: p.date || "", r: p.reference || "",
     dir: p.direction,
     s: Object.keys(p.problems).length ? "check" : p.status === "successful" ? "ok" : "fail", status: p.status, note: p.note, problems: p.problems, options: p.options, deleted: p.deleted,
-    text: [p.reference, p.sender_account, p.receiver_account, p.amount, p.sender_name, p.receiver_name, d.people[p.sender]?.name, d.people[p.receiver]?.name].join(" ").toLowerCase(),
+    text: [p.reference, p.sender_account, p.receiver_account, p.amount, p.amount?.toFixed(2), p.sender_name, p.receiver_name, d.people[p.sender]?.name, d.people[p.receiver]?.name].join(" ").toLowerCase(),
   }));
   S.data = S.all.filter(p => !p.deleted);
   S.suggestions = d.suggestions.map(g => g.map(String));
@@ -107,11 +107,11 @@ const line = (k, v) => `<div class="flex justify-between gap-3 border-t border-l
 export const card = p => `<div class="rounded-xl border border-line bg-card p-4">
   <button class="mx-auto mb-3 block max-h-[230px] overflow-hidden rounded-lg border border-line" data-big="${p.id}" title="${t("big")}"><img data-pic="${p.id}" src="${src(p.id)}" alt="${t("big")}" class="mx-auto w-[210px]"></button>
   <div class="text-center"><p class="mx-auto my-1 w-fit px-3 font-head text-3xl font-semibold">${signed(p)} <span class="text-lg">${t("egp")}</span></p>${badge(p)}${p.dir ? ` <span class="inline-block rounded-md bg-pick px-2 text-sm text-brand">${t(p.dir)}</span>` : ""}</div>
-  <div class="mt-3">${line(t("from"), `${nm(p.f)}<br><span class="font-normal text-mute">${sec(p.id, p.fa)}</span>`)}${line(t("to"), `${nm(p.to)}<br><span class="font-normal text-mute">${t(p.ty)} ${sec(p.id, p.ta)}</span>`)}${line(t("date"), `${day(p.d)} ${hour(p.d)}`)}${line(t("ref"), p.r ? `<bdi>${p.r}</bdi>` : t("noref"))}${p.note ? line(t("note"), esc(p.note)) : ""}</div>${eye(p.id)}</div>
+  <div class="mt-3">${line(t("from"), `${nm(p.f)}<br><span class="font-normal text-mute">${sec(p.id, p.fa)}</span>`)}${line(t("to"), `${nm(p.to)}<br><span class="font-normal text-mute">${t(p.ty)} ${sec(p.id, p.ta)}</span>`)}${line(t("date"), `${day(p.d)} ${hour(p.d)}`)}${line(t("ref"), p.r ? `<bdi>${esc(p.r)}</bdi>` : t("noref"))}${p.note ? line(t("note"), esc(p.note)) : ""}</div>${eye(p.id)}</div>
   ${p.deleted ? `<button class="pri mt-3 w-full" data-restore="${p.id}">${t("restore")}</button>` : `
   ${p.s === "check" ? `<button class="mt-3 min-h-[48px] w-full rounded-lg bg-hot px-4 font-semibold text-hotbg" data-check="${p.id}">${t("start")}</button>` : ""}
   ${S.P[p.to] ? `<button class="pri mt-3 h-auto min-h-[44px] w-full py-2" data-chat="${p.to}">${t("allof")} ${nm(p.to)}</button>` : ""}
-  <div class="mt-2 grid grid-cols-3 gap-2"><button class="btn !px-1" data-edit="${p.id}">${t("edit")}</button><button class="btn !px-1 text-sm" data-copy="${p.r}" ${p.r ? "" : "disabled"}>${t("copy")}</button><button class="btn !px-1 text-bad" data-del="${p.id}">${t("del")}</button></div>`}`;
+  <div class="mt-2 grid grid-cols-3 gap-2"><button class="btn !px-1" data-edit="${p.id}">${t("edit")}</button><button class="btn !px-1 text-sm" data-copy="${esc(p.r)}" ${p.r ? "" : "disabled"}>${t("copy")}</button><button class="btn !px-1 text-bad" data-del="${p.id}">${t("del")}</button></div>`}`;
 
 let goChat = () => {};
 export const onChat = f => goChat = f;
@@ -121,7 +121,7 @@ export async function cardClick(hit) {
   if (b("check")) return review([+b("check").dataset.check]);
   if (b("chat")) { shut(); return goChat(b("chat").dataset.chat); }
   if (b("edit")) return review([+b("edit").dataset.edit], true);
-  if (b("copy")) { const e = b("copy"); try { await navigator.clipboard.writeText(e.dataset.copy); toast(t("copied")); } catch { toast(e.dataset.copy); } return; }
+  if (b("copy")) { const e = b("copy"); try { await navigator.clipboard.writeText(e.dataset.copy); toast(t("copied")); } catch { toast(esc(e.dataset.copy)); } return; }
   if (b("del")) return remove(+b("del").dataset.del);
   if (b("restore")) return busy(b("restore"), async () => { await api("POST", `payments/${b("restore").dataset.restore}/restore`); shut(); await load(); toast(t("restored")); });
 }
@@ -276,7 +276,7 @@ export function exporter(kind, rows, words) {
     const b = hit("file"); b.textContent = t("making");
     try {
       const saved = await download("export", { ids: E.map(p => p.id), kind, lang: S.L, words: words.replace(/[\u2068\u2069]/g, ""), cover: $("o1")?.checked ?? true, pictures: $("o2")?.checked ?? true, hide: $("o3").checked }, `Hawaltlak ${today()}.${kind}`);
-      if (saved) { shut(); toast(t("made")); }
+      if (saved) { shut(); toast(t(S.desktop ? "madehere" : "made")); }
     } finally { b.textContent = t("savef"); }
   }));
 }
@@ -400,7 +400,7 @@ export async function settingsDialog() {
     if (hit("now")) busy(hit("now"), async () => { await api("POST", "backups"); await settingsDialog(); toast(t("saveddone")); });
     if (hit("bring")) twice(hit("bring"), () => restoreWith(password => api("POST", "backups/restore", { name: hit("bring").dataset.bring, password })));
     if (hit("gone")) twice(hit("gone"), async () => { await api("POST", "backups/delete", { name: hit("gone").dataset.gone }); await settingsDialog(); });
-    if (hit("backup")) b.password ? busy(hit("backup"), async () => { if (await download("backup", undefined, `Hawaltlak backup ${today()}.zip`)) toast(t("made")); }) : passwordDialog();
+    if (hit("backup")) b.password ? busy(hit("backup"), async () => { if (await download("backup", undefined, `Hawaltlak backup ${today()}.zip`)) toast(t(S.desktop ? "madehere" : "made")); }) : passwordDialog();
   });
   $("bf").onsubmit = async e => { e.preventDefault(); try { await api("PUT", "backups", { on: $("b-on").checked, keep: +$("b-keep").value, folder: $("b-folder").value }); await settingsDialog(); toast(t("saveddone")); } catch (x) { $("b-err").textContent = errorText(x); } };
   $("b-on").onchange = $("b-keep").onchange = () => $("bf").requestSubmit();

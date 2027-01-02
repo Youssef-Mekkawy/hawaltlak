@@ -13,7 +13,7 @@ from openpyxl.styles import Font
 from . import guard
 from .pictures import cover_private, kind
 from .reader.rules import mask
-from .store import Problem, Store
+from .store import Problem, Store, tidy
 
 FONTS = Path(__file__).parent / "fonts"
 WORDS = {
@@ -95,12 +95,20 @@ def _cover(doc: FPDF, rows, t, rtl: bool, words: str):
         doc.multi_cell(width, size * 1.5, text, align=align, new_x="LMARGIN", new_y="NEXT")
         doc.set_y(doc.get_y() + gap)
 
-    good = [p for p in rows if p["status"] == "successful"]
-    grey = (86, 92, 102)
     doc.set_y(90)
-    line(t["title"], 26, 26, "B")
-    line(t["total"], 13, 0, colour=grey)
-    line(f"{money(sum(p['amount'] for p in good))} {t['egp']}", 40, 22, "B", (27, 98, 181))
+    *lines, note = cover_lines(rows, t, words)
+    for text, size, gap, bold, colour in lines:
+        line(text, size, gap, "B" if bold else "", colour)
+    doc.set_y(doc.h - 90)
+    line(note[0], note[1], note[2], colour=note[4])
+
+
+def cover_lines(rows, t, words: str) -> list[tuple]:
+    """(text, size, gap after it, bold, colour) for the first page. The last one goes at the bottom. The phone draws the same lines."""
+    good = [p for p in rows if p["status"] == "successful"]
+    grey, ink = (86, 92, 102), (28, 31, 36)
+    out = [(t["title"], 26, 26, True, ink), (t["total"], 13, 0, False, grey),
+           (f"{money(sum(p['amount'] for p in good))} {t['egp']}", 40, 22, True, (27, 98, 181))]
     failed = len(rows) - len(good)
     way = lambda d: sum(p["amount"] for p in good if p["direction"] == d)
     flows = [(t[d], f"{money(way(d))} {t['egp']}") for d in ("in", "out") if way(d)]
@@ -110,10 +118,8 @@ def _cover(doc: FPDF, rows, t, rtl: bool, words: str):
              (t["made"], datetime.now().strftime("%d/%m/%Y"))]
     for name, value in facts:
         if value:
-            line(name, 12, -2, colour=grey)
-            line(value, 16, 12)
-    doc.set_y(doc.h - 90)
-    line(t["note"], 11, 0, colour=grey)
+            out += [(name, 12, -2, False, grey), (value, 16, 12, False, ink)]
+    return [*out, (t["note"], 11, 0, False, grey)]
 
 
 def excel(store: Store, ids: list[int], lang: str = "ar", hide: bool = True) -> bytes:
@@ -127,10 +133,10 @@ def excel(store: Store, ids: list[int], lang: str = "ar", hide: bool = True) -> 
     sheet.append(t["cols"] + ([t["way"]] if mine else []))
     show = mask if hide else (lambda v: v)
     for p in rows:
-        name = {w: people[p[w]]["name"] if p[w] in people else p[w + "_name"] for w in ("sender", "receiver")}
-        sheet.append([datetime.fromisoformat(p["date"]), p["amount"], name["sender"], show(p["sender_account"]),
+        name = {w: tidy(people[p[w]]["name"] if p[w] in people else p[w + "_name"]) for w in ("sender", "receiver")}
+        sheet.append([datetime.fromisoformat(p["date"]).replace(tzinfo=None), p["amount"], name["sender"], show(p["sender_account"]),
                       name["receiver"], show(p["receiver_account"]), t[p["receiver_type"]], p["reference"],
-                      t["successful"] if p["status"] == "successful" else t["failed_one"], p["note"], *([t[p["direction"]]] if mine else [])])
+                      t["successful"] if p["status"] == "successful" else t["failed_one"], tidy(p["note"]), *([t[p["direction"]]] if mine else [])])
     last = sheet.max_row
     for row in sheet.iter_rows(min_row=2):
         for c in row:

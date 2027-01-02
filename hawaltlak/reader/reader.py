@@ -405,7 +405,8 @@ def _name_near(jobs, gray, rows, acc, top, bottom) -> Callable[[], str]:
     lines = []
     for ln in rows:
         cy = ln[0].cy
-        if not top < cy < bottom or acc in ln:
+        # The row of the account itself is not a name. OCR may have seen that number as several words.
+        if not top < cy < bottom or acc in ln or any(abs(w.cy - acc.cy) < acc.h * 0.5 and w.x < acc.right and acc.x < w.right for w in ln):
             continue
         # Keep the words that stand together over or under the account.
         groups = [[ln[0]]]

@@ -15,20 +15,21 @@ import shutil
 import tempfile
 import threading
 import zipfile
+import zlib
 from datetime import datetime, timedelta
 from pathlib import Path
 
 from sqlcipher3 import dbapi2 as sqlite3
 
 from . import weak
-from .pictures import MAX_PICTURE, kind
+from .pictures import MAX_PICTURE, Picture, kind
 from .store import TABLES, Problem, Store, connect, is_plain
 from .vault import Vault, write_safely
 
 NAME = re.compile(r"(auto|manual|before-restore)-(\d{4}-\d\d-\d\d(?:-\d{6})?)\.db")
 PICTURE = re.compile(r"[0-9a-f]{40}\.bin")
 DEFAULT = {"on": True, "keep": 7, "folder": ""}
-KEEP_NOW = ("pin", "tries", "backup", "filters", "look")  # a restore does not change these
+KEEP_NOW = ("pin", "tries", "backup", "filters", "look", "sync", "clock")  # a restore does not change these
 
 
 class Backups:
@@ -198,7 +199,8 @@ class Backups:
                         return z.read(f"pictures/{vault.name(sha) if vault else f'{sha}.{ext}'}")
 
                     self._load(db, boxes, password, picture)
-            except (zipfile.BadZipFile, KeyError, ValueError):
+            except (zipfile.BadZipFile, zlib.error, KeyError, ValueError, EOFError, RuntimeError):  # RuntimeError: also a zip with a password,
+                # an unknown compression, or JSON that is too deep
                 raise Problem("bad_backup")
 
     @staticmethod
@@ -247,15 +249,18 @@ class Backups:
                 if self.store.has_payments():
                     self.make("before-restore")  # so a restore can also be undone
                 for r in db.execute("SELECT sha, ext FROM pictures").fetchall():
-                    if (self.store.pictures / mine.name(r["sha"])).exists():
-                        continue
+                    try:
+                        self.store.read_picture(r["sha"])
+                        continue  # ours is fine
+                    except (OSError, ValueError):
+                        pass  # missing or damaged, so take the one from the backup
                     try:
                         data = picture(vault, r["sha"], r["ext"])
                         data = vault.unseal(data, r["sha"]) if vault else data
                     except (OSError, KeyError, ValueError):
                         continue  # the page says when a picture is missing
                     if hashlib.sha256(data).hexdigest() == r["sha"] and kind(data):
-                        self.store.write_picture(r["sha"], data)
+                        self.store.repair_picture(Picture("", data))
                 self.store.load_rows(db, KEEP_NOW)
             finally:
                 db.close()

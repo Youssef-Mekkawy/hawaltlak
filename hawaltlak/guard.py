@@ -4,6 +4,7 @@ from __future__ import annotations
 import atexit
 import math
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -20,6 +21,7 @@ from .reader.result import ACCOUNT, ADDRESS, CARD, IBAN, PHONE, UNKNOWN, WALLET,
 from .worker import receive, send
 
 READ, OPEN = 90, 300  # seconds
+REFERENCE = re.compile(r"[0-9]{12}")
 KEEP = {"PATH", "SYSTEMROOT", "WINDIR", "SYSTEMDRIVE", "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH",
         "PYTHONPATH", "PATHEXT", "COMSPEC", "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE", "HAWALTLAK_TESSERACT", "HAWALTLAK_TESSDATA"}
 
@@ -175,13 +177,15 @@ def boxes(d: dict) -> dict:
 def _payment(d: dict) -> Payment:
     """Only simple values of the expected kind and size."""
     d = {f.name: d[f.name] for f in fields(Payment)}
-    if d["amount"] is not None and not 0 <= float(d["amount"]) < 1e10:
+    if d["amount"] is not None and not (type(d["amount"]) in (int, float) and 0 <= d["amount"] < 1e10):
         raise ValueError("amount")
     d["date"] = datetime.fromisoformat(d["date"]) if d["date"] else None
     if d["receiver_type"] not in (PHONE, WALLET, ADDRESS, ACCOUNT, IBAN, CARD, UNKNOWN) or d["status"] not in ("successful", "failed", "unknown"):
         raise ValueError("type")
     for k in ("reference", "sender_name", "sender_account", "receiver_name", "receiver_account", "note", "language"):
         d[k] = text(d[k])
+    if d["reference"] is not None and not REFERENCE.fullmatch(d["reference"]):
+        raise ValueError("reference")
     for k in ("problems", "options"):
         if not isinstance(d[k], dict):
             raise ValueError(k)

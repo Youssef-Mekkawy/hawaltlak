@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 import shutil
 import tempfile
+import threading
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal, Optional
@@ -96,6 +98,28 @@ class Export(BaseModel):
     cover: bool = True
     pictures: bool = True
     hide: bool = True
+
+
+class Lines(StreamingResponse):
+    """Ends `source` also when the page was closed or loaded again in the middle.
+    Otherwise it keeps its place, and nothing can be added until the app is started again."""
+
+    def __init__(self, content, source, **options):
+        super().__init__(content, **options)
+        self.source = source
+
+    async def __call__(self, scope, receive, send):
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            threading.Thread(target=self._end, daemon=True).start()
+
+    def _end(self):
+        while True:
+            try:
+                return self.source.close()
+            except ValueError:  # it is still busy with a picture
+                time.sleep(0.05)
 
 
 def create_app(store: Store, desktop: Optional[Desktop] = None, opened: bool = False) -> FastAPI:
@@ -240,12 +264,14 @@ def create_app(store: Store, desktop: Optional[Desktop] = None, opened: bool = F
         return store.state()
 
     def read_all(request: Request, loaded: list[tuple[str, bytes]]):
+        items = add_files(store, loaded)
+
         def lines():
-            for item in add_files(store, loaded):
+            for item in items:
                 lock.open(request.cookies.get(COOKIE))  # reading a big PDF counts as use
                 yield json.dumps(item) + "\n"
 
-        return StreamingResponse(lines(), media_type="application/x-ndjson")
+        return Lines(lines(), items, media_type="application/x-ndjson")
 
     @app.post("/api/import")
     def add(request: Request, files: list[UploadFile] = File(...)):
