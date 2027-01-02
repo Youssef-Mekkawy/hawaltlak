@@ -81,8 +81,12 @@ def self_test() -> int:
 
     img = np.full((120, 520, 3), 255, np.uint8)
     cv2.putText(img, "123456", (30, 85), cv2.FONT_HERSHEY_SIMPLEX, 2.5, (0, 0, 0), 6, cv2.LINE_AA)
-    good = "123456" in ocr.run(img).replace(" ", "")
-    ocr.run(img, "ara")  # fails if the Arabic data is missing
+    try:
+        good = "123456" in ocr.run(img).replace(" ", "")
+        ocr.run(img, "ara")  # fails if the Arabic data is missing
+    except (OSError, RuntimeError) as e:
+        print("The OCR does not work:", ascii(str(e)))
+        return 1
     with tempfile.TemporaryDirectory() as d:
         store = Store(Path(d))
         store.set_setting("language", "ar")

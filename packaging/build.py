@@ -146,6 +146,12 @@ Description: Sorts InstaPay transfer screenshots, offline
 if __name__ == "__main__":
     app = freeze()
     run(program(app), "--check")  # the finished app must read a picture before it is packed
+    arabic = BUILD / "حوّلتلك"  # many people install it in a folder with an Arabic name
+    shutil.rmtree(arabic, ignore_errors=True)
+    shutil.copytree(app, arabic / app.name, symlinks=True)
+    print("> the same check in a folder with an Arabic name", flush=True)
+    subprocess.run([str(program(arabic / app.name)), "--check"], check=True)
+    shutil.rmtree(arabic, ignore_errors=True)
     if not MAC:
         shutil.copyfile(ROOT / "THIRD-PARTY.md", app / "THIRD-PARTY.md")
         for f in ROOT.glob("LICENSE*"):
