@@ -133,6 +133,7 @@ python packaging/build.py
 This makes a zip and a setup file on Windows (the setup file needs [Inno Setup](https://jrsoftware.org/isdl.php)), a `.dmg` on a
 Mac, and a `.deb` and `.tar.gz` on Linux. People who install it need neither Python nor Tesseract. Each system can only build its own app, so
 `.github/workflows/build.yml` builds all of them on GitHub: Actions > Build the apps > Run workflow.
+The exact library versions of a release are in `packaging/requirements.lock`, and its first lines say how to update them.
 To publish: set the version in `pyproject.toml` and `hawaltlak/__init__.py`, then push a tag such as `v0.1.0`. GitHub builds
 the files and puts them in a draft release, with their SHA-256 sums. Test them, then press Publish.
 

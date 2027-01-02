@@ -121,6 +121,8 @@ class Store:
         self.folder = Path(folder or home())
         self.pictures = self.folder / "pictures"
         self.pictures.mkdir(parents=True, exist_ok=True)
+        if os.name == "posix":
+            self.folder.chmod(0o700)  # other users of this computer cannot list or copy the files
         guard.protect_folder(self.folder)
         self.lock = threading.RLock()
         file = self.folder / "hawaltlak.db"
