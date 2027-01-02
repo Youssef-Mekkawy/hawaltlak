@@ -44,7 +44,7 @@ def tesseract_path() -> str:
              r"C:\Program Files\Tesseract-OCR\tesseract.exe"]
     for n in names:
         if n and Path(n).is_file():
-            return str(n)
+            return str(Path(n).resolve())
     raise RuntimeError("Tesseract is not installed. See the README.")
 
 
@@ -53,18 +53,19 @@ def data_dir() -> str:
     d = Path(os.environ.get("HAWALTLAK_TESSDATA", Path(__file__).resolve().parents[2] / "tessdata"))
     if not (d / "eng.traineddata").exists():
         raise RuntimeError(f"OCR language files not found in {d}. Run: python tools/get_languages.py")
-    return str(d)
+    return str(d.resolve())
 
 
 def _tesseract(data: bytes, lang: str, psm: int, allow: str = "", tsv: bool = False) -> str:
-    cmd = [tesseract_path(), "stdin", "stdout", "--tessdata-dir", data_dir(),
+    # On Windows, Tesseract cannot open a folder with an Arabic name. So it starts inside the folder and only gets ".".
+    cmd = [tesseract_path(), "stdin", "stdout", "--tessdata-dir", ".",
            "-l", lang, "--psm", str(psm), "--dpi", "300"]
     if allow:
         cmd += ["-c", "tessedit_char_whitelist=" + allow]
     if tsv:
         cmd += ["-c", "tessedit_create_tsv=1"]
     flags = 0x08000000 if sys.platform == "win32" else 0  # no console window
-    p = subprocess.run(cmd, input=data, capture_output=True, timeout=120,
+    p = subprocess.run(cmd, input=data, capture_output=True, timeout=120, cwd=data_dir(),
                        env={**os.environ, "OMP_THREAD_LIMIT": "1"}, creationflags=flags)
     if p.returncode:
         raise RuntimeError(p.stderr.decode("utf-8", "replace")[:300])

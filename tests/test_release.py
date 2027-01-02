@@ -34,3 +34,29 @@ def test_versions():
         assert re.search(rf"^{name}==", lock, re.M), name
     for used in re.findall(r"uses: \S+@(\S+)", (ROOT / ".github/workflows/build.yml").read_text("utf-8")):
         assert re.fullmatch(r"[0-9a-f]{40}", used)
+
+
+def test_a_folder_with_an_arabic_name(tmp_path, monkeypatch):
+    """On Windows, Tesseract cannot open such a folder, so its name must never be given to it."""
+    import shutil
+    import subprocess
+
+    import cv2
+    import numpy as np
+
+    from hawaltlak.reader import ocr
+
+    folder = tmp_path / "حوّلتلك" / "tessdata"
+    shutil.copytree(ocr.data_dir(), folder)
+    monkeypatch.setenv("HAWALTLAK_TESSDATA", str(folder))
+    real, given = subprocess.run, []
+    monkeypatch.setattr(subprocess, "run", lambda cmd, **k: (given.append(cmd[1:]), real(cmd, **k))[1])
+    img = np.full((120, 520, 3), 255, np.uint8)
+    cv2.putText(img, "123456", (30, 85), cv2.FONT_HERSHEY_SIMPLEX, 2.5, (0, 0, 0), 6, cv2.LINE_AA)
+    ocr.data_dir.cache_clear()
+    try:
+        assert ocr.data_dir() == str(folder.resolve())
+        assert "123456" in ocr.run(img).replace(" ", "")
+    finally:
+        ocr.data_dir.cache_clear()
+    assert given and all(x.isascii() for cmd in given for x in cmd)
